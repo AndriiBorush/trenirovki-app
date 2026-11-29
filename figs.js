@@ -72,7 +72,14 @@ const FIG = (() => {
   }
   // ---------- анатомическая фигура ----------
   // Каждая часть тела — гладкий контур по «профилю» ширины вдоль кости; мышцы — участки этого контура.
-  const A = { skin: '#d3d6dc', far: '#4a505b', line: '#80868f', fine: '#a1a6ae', m1: '#ff8f3f', m2: '#ffb27a' };
+  const A = { skin: 'url(#fgSk)', far: 'url(#fgFar)', line: '#7a808a', fine: '#9298a2', m1: 'url(#fgM1)', m2: 'url(#fgM2)' };
+  // объём: светлее в середине мышцы, темнее к краю
+  const DEFS = '<defs>' +
+    '<radialGradient id="fgSk" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#f1f2f5"/><stop offset=".65" stop-color="#d4d7dd"/><stop offset="1" stop-color="#a9aeb7"/></radialGradient>' +
+    '<radialGradient id="fgFar" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#5d636e"/><stop offset="1" stop-color="#353a43"/></radialGradient>' +
+    '<radialGradient id="fgM1" cx=".42" cy=".38" r=".8"><stop offset="0" stop-color="#ffc08a"/><stop offset=".6" stop-color="#ff9446"/><stop offset="1" stop-color="#d96a1e"/></radialGradient>' +
+    '<radialGradient id="fgM2" cx=".42" cy=".38" r=".8"><stop offset="0" stop-color="#ffe2c9"/><stop offset="1" stop-color="#f3b27f"/></radialGradient>' +
+    '</defs>';
   const unit = a => dir(a);
   // точки вдоль кости AB: k — доля длины, off — доля ширины (+ к «передней» стороне, − к задней)
   function edge(Ap, Bp, nA, prof, k, off) {
@@ -114,6 +121,13 @@ const FIG = (() => {
     for (let i = 0; i <= steps; i++) pts.push(edge(Ap, Bp, nA, prof, mix(k1, k2, i / steps), off));
     return smooth(pts, false);
   }
+  // карандашные штрихи вдоль мышцы и контур
+  function ol(Ap, Bp, nA, prof, offs = [-0.62, -0.25, 0.15, 0.55]) {
+    let o = '';
+    for (const off of offs) o += seam(Ap, Bp, nA, prof, 0.1, 0.9, off, 4);
+    return `<path d="${o}" fill="none" stroke="#8b919b" stroke-width="0.45" stroke-opacity="0.6" stroke-linecap="round"/>` +
+      `<path d="${region(Ap, Bp, nA, prof, 0, 1, -1, 1, 8)}" fill="none" stroke="#7a808a" stroke-width="1.05" stroke-linejoin="round"/>`;
+  }
   const fillP = (d, c, op = 1) => d ? `<path d="${d}" fill="${c}"${op < 1 ? ` fill-opacity="${op}"` : ''}/>` : '';
   const lineP = (d, c, w) => d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` : '';
   const ell = (p, rx, ry, rot, fill, stroke, w = 1) => `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${rx}" ry="${ry}" transform="rotate(${f1(rot)} ${f1(p[0])} ${f1(p[1])})" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
@@ -149,7 +163,7 @@ const FIG = (() => {
     const { P, f } = J;
     let s = '';
     const part = (Ap, Bp, nA, prof, col) => fillP(region(Ap, Bp, nA, prof, 0, 1, -1, 1, 8), col);
-    const outline = (Ap, Bp, nA, prof) => lineP(region(Ap, Bp, nA, prof, 0, 1, -1, 1, 8), A.line, 1.1);
+    const outline = (Ap, Bp, nA, prof) => ol(Ap, Bp, nA, prof);
     // дальние нога и рука
     s += part(J.hip, J.kn2, ang(J.hip, J.kn2) - 90 * f, PR.thigh, A.far) + part(J.kn2, J.an2, ang(J.kn2, J.an2) - 90 * f, PR.shin, A.far);
     s += ell(lerpPt(J.an2, J.ft2, 0.55), 5.5, 2.6, ang(J.an2, J.ft2), A.far, 'none');
@@ -197,8 +211,8 @@ const FIG = (() => {
     // ноги
     for (const [hp, kn, an, sg] of [[J.hpR, J.knR, J.anR, 1], [J.hpL, J.knL, J.anL, -1]]) {
       const tn = ang(hp, kn) - 90 * sg, sn = ang(kn, an) - 90 * sg;
-      s += fillP(region(hp, kn, tn, PR.thigh, 0, 1, -1, 1, 8), A.skin) + lineP(seam(hp, kn, tn, PR.thigh, 0.15, 0.9, -0.1, 4), A.fine, 0.8) + lineP(region(hp, kn, tn, PR.thigh, 0, 1, -1, 1, 8), A.line, 1.1);
-      s += fillP(region(kn, an, sn, PR.shin, 0, 1, -1, 1, 8), A.skin) + lineP(region(kn, an, sn, PR.shin, 0, 1, -1, 1, 8), A.line, 1.1);
+      s += fillP(region(hp, kn, tn, PR.thigh, 0, 1, -1, 1, 8), A.skin) + lineP(seam(hp, kn, tn, PR.thigh, 0.15, 0.9, -0.1, 4), A.fine, 0.8) + ol(hp, kn, tn, PR.thigh);
+      s += fillP(region(kn, an, sn, PR.shin, 0, 1, -1, 1, 8), A.skin) + ol(kn, an, sn, PR.shin);
       s += ell([an[0] + 4 * sg, an[1] + 1.5], 5.5, 2.6, 0, A.skin, A.line, 1);
     }
     // туловище
@@ -213,6 +227,7 @@ const FIG = (() => {
       if (c) s += fillP(smooth(shape), c, op(id)) + fillP(smooth(mir(shape)), c, op(id));
     }
     for (const shape of [pecR, mir(pecR)]) s += lineP(smooth(shape), A.fine, 0.9);
+    for (const sg of [1, -1]) for (const yy of [5, 8.5, 12]) s += `<path d="M${f1(x + 1.5 * sg)} ${f1(sy + yy + 2)}Q${f1(x + 8 * sg)} ${f1(sy + yy + 3.5)} ${f1(x + 14 * sg)} ${f1(sy + 6 + yy * 0.25)}" fill="none" stroke="#8b919b" stroke-width="0.45" stroke-opacity="0.6"/>`;
     for (const yy of [sy + 25, sy + 32, sy + 39]) s += lineP(`M${f1(x - 6.5)} ${f1(yy)}Q${x} ${f1(yy + 1.2)} ${f1(x + 6.5)} ${f1(yy)}`, A.fine, 0.8);
     s += lineP(`M${x} ${f1(sy + 17)}L${x} ${f1(y - 2)}`, A.fine, 0.8);
     s += lineP(smooth(R.concat(mir(R).reverse())), A.line, 1.1);
@@ -225,10 +240,10 @@ const FIG = (() => {
       s += fillP(region(sh, el, un, PR.uarm, 0, 1, -1, 1, 8), A.skin);
       if (col('biceps')) s += fillP(region(sh, el, un, PR.uarm, 0.25, 0.85, -0.5, 0.35), col('biceps'), op('biceps'));
       if (col('triceps')) s += fillP(region(sh, el, un, PR.uarm, 0.15, 0.9, 0.45, 1), col('triceps'), op('triceps'));
-      s += lineP(region(sh, el, un, PR.uarm, 0, 1, -1, 1, 8), A.line, 1.1);
+      s += ol(sh, el, un, PR.uarm);
       s += fillP(region(el, ha, fn, PR.farm, 0, 1, -1, 1, 8), A.skin);
       if (col('forearm')) s += fillP(region(el, ha, fn, PR.farm, 0.05, 0.7, -1, 1), col('forearm'), op('forearm'));
-      s += lineP(region(el, ha, fn, PR.farm, 0, 1, -1, 1, 8), A.line, 1.1);
+      s += ol(el, ha, fn, PR.farm);
       s += ell(go(ha, ang(el, ha), 2.5), 3.4, 3.9, ang(el, ha) + 90, A.skin, A.line, 1);
       s += ell(go(sh, ang(sh, el), 3.5), 7.4, 6.6, ang(sh, el), col('delts') || A.skin, A.line, 1.1);
     }
@@ -360,7 +375,7 @@ const FIG = (() => {
     const body = ex.v === 'front' ? drawFront(J, musOf(ex.id)) : drawSide(J, musOf(ex.id));
     const inner = ex.gear(J) + body;
     const g = ex.sc ? `<g transform="translate(100 ${FLOOR}) scale(${ex.sc}) translate(-100 -${FLOOR})">${inner}</g>` : inner;
-    return G.floor() + g;
+    return DEFS + G.floor() + g;
   }
   return { EX, svg };
 })();
