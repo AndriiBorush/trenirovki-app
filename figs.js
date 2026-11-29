@@ -47,40 +47,12 @@ const FIG = (() => {
     const ft2 = go(an2, P.ft2 ?? P.ft ?? ((P.sh2 ?? P.sh) - 90 * f), 9);
     return { v: 'side', P, hip, sh, head, el, ha, el2, ha2, kn, an, kn2, an2, ft, ft2, f };
   }
-  function drawSide(J, hl) {
-    const { P, f } = J;
-    let s = '';
-    // дальние рука и нога
-    s += ln(J.hip, J.kn2, C.far, 11) + ln(J.kn2, J.an2, C.far, 8.5) + ln(J.an2, J.ft2, C.far, 5);
-    s += ln(J.sh, J.el2, C.far, 8.5) + ln(J.el2, J.ha2, C.far, 7.5);
-    // туловище и голова
-    s += ln(J.hip, J.sh, C.near, 16);
-    s += ln(J.sh, go(J.sh, P.t + (P.hd || 0), 6), C.near, 7);
-    s += circ(J.head, 8.5, C.near);
-    // подсветка мышц туловища
-    const front = P.t + 90 * f, back = P.t - 90 * f;
-    const band = (k1, k2, side, w = 7) => {
-      const a = lerpPt(J.hip, J.sh, k1), b = lerpPt(J.hip, J.sh, k2);
-      return ln(go(a, side, 3.2), go(b, side, 3.2), C.hl, w);
-    };
-    if (hl === 'chest') s += band(0.62, 0.9, front);
-    if (hl === 'back') s += band(0.45, 0.9, back);
-    if (hl === 'lats') s += band(0.35, 0.85, back);
-    if (hl === 'abs') s += band(0.12, 0.55, front);
-    // ближние нога и рука
-    s += ln(J.hip, J.kn, C.near, 12) + ln(J.kn, J.an, C.near, 9) + ln(J.an, J.ft, C.near, 5.5);
-    s += ln(J.sh, J.el, C.near, 9.5) + ln(J.el, J.ha, C.near, 8);
-    if (hl === 'arm' || hl === 'biceps' || hl === 'triceps') s += ln(lerpPt(J.sh, J.el, 0.2), lerpPt(J.sh, J.el, 0.85), C.hl, 6.5);
-    if (hl === 'delts') s += circ(J.sh, 6, C.hl);
-    return s;
-  }
-
   // Фигура спереди
   function front(P) {
     const x = P.x, y = P.y, S = P.s || {};
     const sy = y - L.T;
-    const shR = [x + 13, sy], shL = [x - 13, sy];
-    const head = [x, sy - 13];
+    const shR = [x + 14, sy + 3], shL = [x - 14, sy + 3];
+    const head = [x, sy - 16];
     const arm = (sh, ua, fa, mir) => {
       const a1 = mir ? 180 - ua : ua, a2 = mir ? 180 - fa : fa;
       const el = go(sh, a1, L.UA * (S.ua ?? 1));
@@ -98,24 +70,167 @@ const FIG = (() => {
     const [knL, anL] = leg(hpL, P.th, P.sh, true);
     return { v: 'front', P, x, y, sy, shR, shL, head, elR, haR, elL, haL, hpR, hpL, knR, anR, knL, anL, ha: haR, ha2: haL };
   }
-  function drawFront(J, hl) {
-    const { x, y, sy } = J;
+  // ---------- анатомическая фигура ----------
+  // Каждая часть тела — гладкий контур по «профилю» ширины вдоль кости; мышцы — участки этого контура.
+  const A = { skin: '#d3d6dc', far: '#4a505b', line: '#80868f', fine: '#a1a6ae', m1: '#ff8f3f', m2: '#ffb27a' };
+  const unit = a => dir(a);
+  // точки вдоль кости AB: k — доля длины, off — доля ширины (+ к «передней» стороне, − к задней)
+  function edge(Ap, Bp, nA, prof, k, off) {
+    let i = 0;
+    while (i < prof.length - 2 && k > prof[i + 1][0]) i++;
+    const [k1, f1, b1] = prof[i], [k2, f2, b2] = prof[i + 1];
+    const u = Math.max(0, Math.min(1, (k - k1) / (k2 - k1 || 1)));
+    const wf = mix(f1, f2, u), wb = mix(b1, b2, u);
+    const n = unit(nA);
+    const ax = lerpPt(Ap, Bp, k);
+    const d = off >= 0 ? off * wf : off * wb;
+    return [ax[0] + n[0] * d, ax[1] + n[1] * d];
+  }
+  function smooth(pts, closed = true) {
+    const n = pts.length;
+    if (n < 3) return '';
+    const P = i => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    const last = closed ? n : n - 1;
+    for (let i = 0; i < last; i++) {
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(p2[0])} ${f1(p2[1])}`;
+    }
+    return d + (closed ? 'Z' : '');
+  }
+  function region(Ap, Bp, nA, prof, k1, k2, o1, o2, steps = 7) {
+    const out = [], back = [];
+    for (let i = 0; i <= steps; i++) {
+      const k = mix(k1, k2, i / steps);
+      out.push(edge(Ap, Bp, nA, prof, k, o2));
+      back.push(edge(Ap, Bp, nA, prof, k, o1));
+    }
+    return smooth(out.concat(back.reverse()));
+  }
+  function seam(Ap, Bp, nA, prof, k1, k2, off, steps = 5) {
+    const pts = [];
+    for (let i = 0; i <= steps; i++) pts.push(edge(Ap, Bp, nA, prof, mix(k1, k2, i / steps), off));
+    return smooth(pts, false);
+  }
+  const fillP = (d, c, op = 1) => d ? `<path d="${d}" fill="${c}"${op < 1 ? ` fill-opacity="${op}"` : ''}/>` : '';
+  const lineP = (d, c, w) => d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+  const ell = (p, rx, ry, rot, fill, stroke, w = 1) => `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${rx}" ry="${ry}" transform="rotate(${f1(rot)} ${f1(p[0])} ${f1(p[1])})" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+  const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+
+  // профили ширины: [доля длины, ширина спереди, ширина сзади]
+  const PR = {
+    torso: [[0, 9, 10.5], [0.3, 8, 8.5], [0.62, 10.5, 9.5], [0.84, 11, 10], [1, 7, 8]],
+    uarm: [[0, 6, 6.2], [0.4, 6.4, 7], [0.85, 4.2, 4.6], [1, 3.8, 3.8]],
+    farm: [[0, 4.6, 4.6], [0.25, 5.2, 4.8], [1, 2.8, 2.8]],
+    thigh: [[0, 8.5, 8.5], [0.4, 8.8, 7.6], [1, 5.6, 5]],
+    shin: [[0, 5, 5], [0.3, 4.4, 6.8], [1, 2.7, 3]],
+    neck: [[0, 4.2, 4.2], [1, 3.6, 3.6]],
+  };
+  // мышца на части тела: [часть, k1, k2, o1, o2]
+  function muscleSide(J, m) {
+    const f = J.f, P = J.P;
+    const T = [J.hip, J.sh, P.t + 90 * f, PR.torso];
+    const U = [J.sh, J.el, ang(J.sh, J.el) - 90 * f, PR.uarm];
+    const F = [J.el, J.ha, ang(J.el, J.ha) - 90 * f, PR.farm];
+    switch (m) {
+      case 'chest': return region(...T, 0.6, 0.95, 0.15, 1);
+      case 'abs': return region(...T, 0.1, 0.58, 0.2, 1);
+      case 'back': return region(...T, 0.55, 1, -1, -0.15);
+      case 'lats': return region(...T, 0.28, 0.84, -1, -0.2);
+      case 'biceps': return region(...U, 0.22, 0.88, 0, 1);
+      case 'triceps': return region(...U, 0.15, 0.9, -1, 0);
+      case 'forearm': return region(...F, 0.05, 0.7, -1, 1);
+      default: return '';
+    }
+  }
+  function drawSide(J, mus) {
+    const { P, f } = J;
     let s = '';
+    const part = (Ap, Bp, nA, prof, col) => fillP(region(Ap, Bp, nA, prof, 0, 1, -1, 1, 8), col);
+    const outline = (Ap, Bp, nA, prof) => lineP(region(Ap, Bp, nA, prof, 0, 1, -1, 1, 8), A.line, 1.1);
+    // дальние нога и рука
+    s += part(J.hip, J.kn2, ang(J.hip, J.kn2) - 90 * f, PR.thigh, A.far) + part(J.kn2, J.an2, ang(J.kn2, J.an2) - 90 * f, PR.shin, A.far);
+    s += ell(lerpPt(J.an2, J.ft2, 0.55), 5.5, 2.6, ang(J.an2, J.ft2), A.far, 'none');
+    s += part(J.sh, J.el2, ang(J.sh, J.el2) - 90 * f, PR.uarm, A.far) + part(J.el2, J.ha2, ang(J.el2, J.ha2) - 90 * f, PR.farm, A.far);
+    s += ell(go(J.ha2, ang(J.el2, J.ha2), 2.5), 3.6, 3, ang(J.el2, J.ha2), A.far, 'none');
+    // шея и голова
+    const hdA = P.t + (P.hd || 0);
+    const nk1 = go(J.sh, hdA, 1), nk2 = go(J.sh, hdA, 7.5);
+    s += fillP(region(nk1, nk2, hdA + 90 * f, PR.neck, 0, 1, -1, 1, 3), A.skin) + lineP(region(nk1, nk2, hdA + 90 * f, PR.neck, 0, 1, -1, 1, 3), A.line, 1);
+    s += ell(J.head, 7.4, 8.8, hdA + 90, A.skin, A.line, 1.1);
+    // туловище
+    const tn = P.t + 90 * f;
+    s += part(J.hip, J.sh, tn, PR.torso, A.skin);
+    for (const m of mus) s += fillP(muscleSide(J, m.id) && ['chest', 'abs', 'back', 'lats'].includes(m.id) ? muscleSide(J, m.id) : '', m.w ? A.m1 : A.m2, m.w ? 0.92 : 0.6);
+    s += lineP(seam(J.hip, J.sh, tn, PR.torso, 0.58, 0.66, 0.9, 3), A.fine, 0.9);
+    s += lineP(seam(J.hip, J.sh, tn, PR.torso, 0.12, 0.56, 0.45, 4), A.fine, 0.8);
+    for (const k of [0.22, 0.34, 0.46]) s += lineP(smooth([edge(J.hip, J.sh, tn, PR.torso, k, 0.45), edge(J.hip, J.sh, tn, PR.torso, k + 0.01, 0.95)], false) || `M${f1(edge(J.hip, J.sh, tn, PR.torso, k, 0.45)[0])} ${f1(edge(J.hip, J.sh, tn, PR.torso, k, 0.45)[1])}L${f1(edge(J.hip, J.sh, tn, PR.torso, k, 0.95)[0])} ${f1(edge(J.hip, J.sh, tn, PR.torso, k, 0.95)[1])}`, A.fine, 0.8);
+    s += lineP(seam(J.hip, J.sh, tn, PR.torso, 0.35, 0.82, -0.55, 4), A.fine, 0.8);
+    s += outline(J.hip, J.sh, tn, PR.torso);
+    // ближняя нога
+    const thn = ang(J.hip, J.kn) - 90 * f, shn = ang(J.kn, J.an) - 90 * f;
+    s += part(J.hip, J.kn, thn, PR.thigh, A.skin) + lineP(seam(J.hip, J.kn, thn, PR.thigh, 0.12, 0.92, 0.25, 4), A.fine, 0.8) + outline(J.hip, J.kn, thn, PR.thigh);
+    s += part(J.kn, J.an, shn, PR.shin, A.skin) + lineP(seam(J.kn, J.an, shn, PR.shin, 0.1, 0.75, -0.2, 4), A.fine, 0.8) + outline(J.kn, J.an, shn, PR.shin);
+    s += ell(lerpPt(J.an, J.ft, 0.55), 5.8, 2.8, ang(J.an, J.ft), A.skin, A.line, 1);
+    // ближняя рука: плечо, предплечье, кисть, дельта
+    const un = ang(J.sh, J.el) - 90 * f, fn = ang(J.el, J.ha) - 90 * f;
+    s += part(J.sh, J.el, un, PR.uarm, A.skin);
+    for (const m of mus) if (['biceps', 'triceps'].includes(m.id)) s += fillP(muscleSide(J, m.id), m.w ? A.m1 : A.m2, m.w ? 0.92 : 0.6);
+    s += lineP(seam(J.sh, J.el, un, PR.uarm, 0.25, 0.9, 0, 4), A.fine, 0.8) + outline(J.sh, J.el, un, PR.uarm);
+    s += part(J.el, J.ha, fn, PR.farm, A.skin);
+    for (const m of mus) if (m.id === 'forearm') s += fillP(muscleSide(J, 'forearm'), m.w ? A.m1 : A.m2, m.w ? 0.92 : 0.6);
+    s += outline(J.el, J.ha, fn, PR.farm);
+    s += ell(go(J.ha, ang(J.el, J.ha), 2.5), 3.8, 3.1, ang(J.el, J.ha), A.skin, A.line, 1);
+    const dm = mus.find(m => m.id === 'delts');
+    s += ell(go(J.sh, ang(J.sh, J.el), 3), 6.6, 5.4, ang(J.sh, J.el), dm ? (dm.w ? A.m1 : A.m2) : A.skin, A.line, 1);
+    return s;
+  }
+
+  function drawFront(J, mus) {
+    const { x, y, sy } = J;
+    const col = id => { const m = mus.find(q => q.id === id); return m ? (m.w ? A.m1 : A.m2) : null; };
+    const op = id => { const m = mus.find(q => q.id === id); return m && !m.w ? 0.6 : 0.92; };
+    let s = '';
+    const mir = (pts) => pts.map(p => [2 * x - p[0], p[1]]);
     // ноги
     for (const [hp, kn, an, sg] of [[J.hpR, J.knR, J.anR, 1], [J.hpL, J.knL, J.anL, -1]]) {
-      s += ln(hp, kn, C.near, 12) + ln(kn, an, C.near, 9) + ln(an, [an[0] + 6 * sg, an[1]], C.near, 6);
+      const tn = ang(hp, kn) - 90 * sg, sn = ang(kn, an) - 90 * sg;
+      s += fillP(region(hp, kn, tn, PR.thigh, 0, 1, -1, 1, 8), A.skin) + lineP(seam(hp, kn, tn, PR.thigh, 0.15, 0.9, -0.1, 4), A.fine, 0.8) + lineP(region(hp, kn, tn, PR.thigh, 0, 1, -1, 1, 8), A.line, 1.1);
+      s += fillP(region(kn, an, sn, PR.shin, 0, 1, -1, 1, 8), A.skin) + lineP(region(kn, an, sn, PR.shin, 0, 1, -1, 1, 8), A.line, 1.1);
+      s += ell([an[0] + 4 * sg, an[1] + 1.5], 5.5, 2.6, 0, A.skin, A.line, 1);
     }
     // туловище
-    s += `<path d="M${x - 14} ${sy - 1} L${x + 14} ${sy - 1} L${x + 9} ${y + 4} L${x - 9} ${y + 4} Z" fill="${C.near}" stroke="${C.near}" stroke-width="7" stroke-linejoin="round"/>`;
-    s += ln([x, sy], [x, sy - 7], C.near, 7) + circ(J.head, 8.5, C.near);
-    if (hl === 'chest') s += `<ellipse cx="${x - 6.5}" cy="${sy + 8}" rx="6.5" ry="4.6" fill="${C.hl}"/><ellipse cx="${x + 6.5}" cy="${sy + 8}" rx="6.5" ry="4.6" fill="${C.hl}"/>`;
-    if (hl === 'lats') s += `<path d="M${x - 15} ${sy + 4} L${x - 9} ${sy + 30} L${x - 8} ${sy + 8} Z M${x + 15} ${sy + 4} L${x + 9} ${sy + 30} L${x + 8} ${sy + 8} Z" fill="${C.hl}" stroke="${C.hl}" stroke-width="3" stroke-linejoin="round"/>`;
-    if (hl === 'abs') s += `<rect x="${x - 5.5}" y="${sy + 18}" width="11" height="${L.T - 22}" rx="3" fill="${C.hl}"/>`;
+    const R = [[x + 5, sy - 7], [x + 14, sy - 1.5], [x + 17, sy + 3], [x + 14.5, sy + 13], [x + 12.5, sy + 26], [x + 10.5, y - 10], [x + 12, y - 1], [x + 5, y + 5]];
+    s += fillP(smooth(R.concat(mir(R).reverse())), A.skin);
+    const pecR = [[x + 1, sy + 3], [x + 12, sy + 1.5], [x + 15.5, sy + 10], [x + 11, sy + 17], [x + 1, sy + 16]];
+    const latR = [[x + 14.5, sy + 13], [x + 13, sy + 29], [x + 10.5, sy + 19]];
+    const trapR = [[x + 4, sy - 7], [x + 14, sy - 1.5], [x + 7, sy + 0.5]];
+    const absR = [[x + 1, sy + 18.5], [x + 7, sy + 18], [x + 7, y - 3], [x + 1, y + 1]];
+    for (const [id, shape] of [['chest', pecR], ['lats', latR], ['back', trapR], ['abs', absR]]) {
+      const c = col(id);
+      if (c) s += fillP(smooth(shape), c, op(id)) + fillP(smooth(mir(shape)), c, op(id));
+    }
+    for (const shape of [pecR, mir(pecR)]) s += lineP(smooth(shape), A.fine, 0.9);
+    for (const yy of [sy + 25, sy + 32, sy + 39]) s += lineP(`M${f1(x - 6.5)} ${f1(yy)}Q${x} ${f1(yy + 1.2)} ${f1(x + 6.5)} ${f1(yy)}`, A.fine, 0.8);
+    s += lineP(`M${x} ${f1(sy + 17)}L${x} ${f1(y - 2)}`, A.fine, 0.8);
+    s += lineP(smooth(R.concat(mir(R).reverse())), A.line, 1.1);
+    // шея и голова
+    s += fillP(`M${x - 4.5} ${sy - 4}L${x - 4} ${sy - 11}L${x + 4} ${sy - 11}L${x + 4.5} ${sy - 4}Z`, A.skin) + lineP(`M${x - 4.5} ${sy - 4}L${x - 4} ${sy - 11}M${x + 4} ${sy - 11}L${x + 4.5} ${sy - 4}`, A.line, 1);
+    s += ell(J.head, 7.6, 9.2, 0, A.skin, A.line, 1.1);
     // руки
-    for (const [sh, el, ha] of [[J.shR, J.elR, J.haR], [J.shL, J.elL, J.haL]]) {
-      s += ln(sh, el, C.near, 9.5) + ln(el, ha, C.near, 8);
-      if (hl === 'arm' || hl === 'biceps' || hl === 'triceps') s += ln(lerpPt(sh, el, 0.2), lerpPt(sh, el, 0.85), C.hl, 6.5);
-      if (hl === 'delts') s += circ(sh, 6, C.hl);
+    for (const [sh, el, ha, sg] of [[J.shR, J.elR, J.haR, 1], [J.shL, J.elL, J.haL, -1]]) {
+      const un = ang(sh, el) + (sg > 0 ? -90 : 90), fn = ang(el, ha) + (sg > 0 ? -90 : 90);
+      s += fillP(region(sh, el, un, PR.uarm, 0, 1, -1, 1, 8), A.skin);
+      if (col('biceps')) s += fillP(region(sh, el, un, PR.uarm, 0.25, 0.85, -0.5, 0.35), col('biceps'), op('biceps'));
+      if (col('triceps')) s += fillP(region(sh, el, un, PR.uarm, 0.15, 0.9, 0.45, 1), col('triceps'), op('triceps'));
+      s += lineP(region(sh, el, un, PR.uarm, 0, 1, -1, 1, 8), A.line, 1.1);
+      s += fillP(region(el, ha, fn, PR.farm, 0, 1, -1, 1, 8), A.skin);
+      if (col('forearm')) s += fillP(region(el, ha, fn, PR.farm, 0.05, 0.7, -1, 1), col('forearm'), op('forearm'));
+      s += lineP(region(el, ha, fn, PR.farm, 0, 1, -1, 1, 8), A.line, 1.1);
+      s += ell(go(ha, ang(el, ha), 2.5), 3.4, 3.9, ang(el, ha) + 90, A.skin, A.line, 1);
+      s += ell(go(sh, ang(sh, el), 3.5), 7.4, 6.6, ang(sh, el), col('delts') || A.skin, A.line, 1.1);
     }
     return s;
   }
@@ -217,6 +332,16 @@ const FIG = (() => {
       } },
   ];
 
+  // какие мышцы работают: w — основная (ярко), без w — помогает (бледнее)
+  const MUS = {
+    bench: ['chest!', 'delts', 'triceps'], incline: ['chest!', 'delts', 'triceps'], pecdeck: ['chest!', 'delts'],
+    dbpress: ['delts!', 'triceps'], lateral: ['delts!', 'back'], ohp: ['delts!', 'triceps'],
+    pushdown: ['triceps!'], ohext: ['triceps!'], closegrip: ['triceps!', 'chest'], skull: ['triceps!'],
+    pulldown: ['lats!', 'biceps', 'back'], rgpulldown: ['lats!', 'biceps!'], bbrow: ['back!', 'lats!', 'biceps'],
+    dbrow: ['lats!', 'back!', 'biceps'], pullover: ['lats!', 'chest', 'triceps'],
+    curl: ['biceps!', 'forearm'], hammer: ['biceps!', 'forearm!'], crunch: ['abs!'], legraise: ['abs!'],
+  };
+  const musOf = id => (MUS[id] || []).map(q => ({ id: q.replace('!', ''), w: q.endsWith('!') }));
   const NUM = ['x', 'y', 't', 'ua', 'fa', 'ua2', 'fa2', 'th', 'sh', 'th2', 'sh2', 'ft', 'ft2', 'hd'];
   function lerpPose(A, B, k) {
     const P = { ...A };
@@ -232,7 +357,7 @@ const FIG = (() => {
   function svg(ex, k = 1) {
     const P = lerpPose(ex.A, ex.B, k);
     const J = ex.v === 'front' ? front(P) : side(P);
-    const body = ex.v === 'front' ? drawFront(J, ex.hl) : drawSide(J, ex.hl);
+    const body = ex.v === 'front' ? drawFront(J, musOf(ex.id)) : drawSide(J, musOf(ex.id));
     const inner = ex.gear(J) + body;
     const g = ex.sc ? `<g transform="translate(100 ${FLOOR}) scale(${ex.sc}) translate(-100 -${FLOOR})">${inner}</g>` : inner;
     return G.floor() + g;
