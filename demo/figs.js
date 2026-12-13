@@ -288,25 +288,24 @@ const FIG = (() => {
       A: { x: 92, y: 116, t: -90, ua: -98, fa: 100, th: 0, sh: 90, f: 1 },
       B: { x: 92, y: 116, t: -90, ua: -98, fa: -92, th: 0, sh: 90, f: 1 },
       gear: J => G.bench(62, 120, 122) + G.db(J.ha) },
-    { id: 'pulldown', n: 'Тяга верхнего блока к груди', m: 'Широчайшие', cue: 'Тяни к верху груди, локти вниз', sets: 3, reps: '8–12', rest: 90, v: 'front', hl: 'lats',
-      A: { x: 100, y: 112, ua: -68, fa: -86, th: 90, sh: 90, s: { th: 0.35 } },
-      B: { x: 100, y: 112, ua: 28, fa: -100, th: 90, sh: 90, s: { th: 0.35 } },
-      gear: J => {
-        const y = Math.min(J.haR[1], J.haL[1]) - 2;
-        return ln([100, 4], [100, y], C.w, 1.3) + ln([J.haL[0] - 14, y], [J.haR[0] + 14, y], C.w, 4) +
-          `<rect x="80" y="112" width="40" height="8" rx="3" fill="${C.eqFill}" stroke="${C.eq}" stroke-width="1.5"/>` + ln([100, 120], [100, FLOOR], C.eq, 4) + ln([86, FLOOR], [114, FLOOR], C.eq, 3);
-      } },
-    { id: 'bbrow', n: 'Тяга штанги в наклоне', m: 'Спина', cue: 'Спина прямая, тяни гриф к поясу', sets: 3, reps: '8–10', rest: 120, v: 'side', hl: 'back',
+    { id: 'pulldown', n: 'Тяга верхнего блока к груди', m: 'Широчайшие', cue: 'Гриф перед лицом, тяни к верху груди, локти вниз', sets: 3, reps: '8–12', rest: 90, v: 'side', hl: 'lats',
+      A: { x: 95, y: 112, t: -100, ua: -68, fa: -74, th: 0, sh: 90, f: 1, ft: 0 },
+      M: { x: 95, y: 112, t: -100, ua: -35, fa: -70, th: 0, sh: 90, f: 1, ft: 0, s: { ua: 0.35 } },
+      B: { x: 95, y: 112, t: -100, ua: 105, fa: -54, th: 0, sh: 90, f: 1, ft: 0 },
+      gear: J => G.post(168) + ln([168, 8], [110, 8], C.eq, 4) + G.cable([110, 8], J.ha) + ln([J.ha[0] - 8, J.ha[1]], [J.ha[0] + 8, J.ha[1]], C.w, 4) +
+        `<rect x="74" y="113" width="44" height="8" rx="3" fill="${C.eqFill}" stroke="${C.eq}" stroke-width="1.5"/>` + ln([96, 121], [96, FLOOR], C.eq, 4) + ln([82, FLOOR], [110, FLOOR], C.eq, 3) +
+        ln([152, 100], [134, 100], C.eq, 3) + ln([152, 100], [168, 100], C.eq, 3) + `<rect x="122" y="97" width="22" height="7" rx="3.5" fill="${C.eqFill}" stroke="${C.eq}" stroke-width="1.5"/>` },
+    { id: 'bbrow', n: 'Тяга штанги в наклоне', m: 'Спина', cue: 'Спина прямая, тяни гриф к поясу, локти назад вдоль тела', sets: 3, reps: '8–10', rest: 120, v: 'side', hl: 'back',
       A: { x: 80, y: 80, t: -20, ua: 90, fa: 90, th: 75, sh: 105, f: 1, ft: 0, hd: -15 },
-      B: { x: 80, y: 80, t: -20, ua: -162, fa: 88, th: 75, sh: 105, f: 1, ft: 0, hd: -15 },
+      B: { x: 80, y: 80, t: -20, ua: 198, fa: 88, th: 75, sh: 105, f: 1, ft: 0, hd: -15 },
       gear: J => G.plate(J.ha) },
     { id: 'dbrow', n: 'Тяга гантели одной рукой', m: 'Спина', cue: 'Колено и рука на скамье, локоть вдоль тела', sets: 3, reps: '8–12', rest: 75, v: 'side', hl: 'back',
       A: { x: 70, y: 90, t: -12, ua: 90, fa: 90, ua2: 95, fa2: 80, th: 50, sh: 115, th2: 90, sh2: 180, f: 1, ft: 0, ft2: 180, hd: -10 },
-      B: { x: 70, y: 90, t: -12, ua: -150, fa: 90, ua2: 95, fa2: 80, th: 50, sh: 115, th2: 90, sh2: 180, f: 1, ft: 0, ft2: 180, hd: -10 },
+      B: { x: 70, y: 90, t: -12, ua: 210, fa: 90, ua2: 95, fa2: 80, th: 50, sh: 115, th2: 90, sh2: 180, f: 1, ft: 0, ft2: 180, hd: -10 },
       gear: J => G.bench(22, 128, 131) + G.db(J.ha) },
-    { id: 'pullover', n: 'Пуловер с гантелью лёжа', m: 'Широчайшие и грудь', cue: 'Руки почти прямые, опускай за голову плавно', sets: 3, reps: '10–12', rest: 75, v: 'side', hl: 'lats',
-      A: { x: 125, y: 111, t: 180, ua: 165, fa: 168, th: 10, sh: 90, f: 1, ft: 0 },
-      B: { x: 125, y: 111, t: 180, ua: -88, fa: -92, th: 10, sh: 90, f: 1, ft: 0 },
+    { id: 'pullover', n: 'Пуловер с гантелью лёжа', m: 'Широчайшие и грудь', cue: 'Локти чуть согнуты и не меняются, гантель дугой за голову и обратно', sets: 3, reps: '10–12', rest: 75, v: 'side', hl: 'lats',
+      A: { x: 125, y: 111, t: 180, ua: -192, fa: -186, th: 10, sh: 90, f: 1, ft: 0 },
+      B: { x: 125, y: 111, t: 180, ua: -88, fa: -82, th: 10, sh: 90, f: 1, ft: 0 },
       gear: J => G.bench(62, 140, 119) + G.db(J.ha) },
     { id: 'curl', n: 'Подъём штанги на бицепс', m: 'Бицепс', cue: 'Локти на месте, без раскачки', sets: 3, reps: '8–12', rest: 75, v: 'side', hl: 'biceps',
       A: { x: 95, y: 78, t: -90, ua: 92, fa: 86, th: 92, sh: 90, th2: 86, sh2: 90, f: 1 },
@@ -370,7 +369,8 @@ const FIG = (() => {
     return P;
   }
   function svg(ex, k = 1) {
-    const P = lerpPose(ex.A, ex.B, k);
+    // M — средняя поза, если движение идёт не по прямой
+    const P = ex.M ? (k < 0.5 ? lerpPose(ex.A, ex.M, k * 2) : lerpPose(ex.M, ex.B, k * 2 - 1)) : lerpPose(ex.A, ex.B, k);
     const J = ex.v === 'front' ? front(P) : side(P);
     const body = ex.v === 'front' ? drawFront(J, musOf(ex.id)) : drawSide(J, musOf(ex.id));
     const inner = ex.gear(J) + body;
