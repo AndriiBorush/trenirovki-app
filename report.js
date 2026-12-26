@@ -238,11 +238,28 @@ async function buildDeckPdf(html, name) {
   box.style.cssText = 'position:fixed;left:0;top:0;width:1123px;z-index:-1;pointer-events:none';
   box.innerHTML = html;
   document.body.appendChild(box);
+  // рисунки упражнений — сразу готовыми картинками, иначе сборка идёт очень долго
+  await Promise.all([...box.querySelectorAll('.dk-card svg')].map(sv => new Promise(done => {
+    const q = sv.getBoundingClientRect(), w = Math.round(q.width), h = Math.round(q.height), img = new Image();
+    const src = sv.cloneNode(true);
+    src.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); src.setAttribute('width', w * 2); src.setAttribute('height', h * 2);
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const pic = new Image(); pic.onload = pic.onerror = done;
+      pic.style.cssText = `display:block;background:#0e1016;width:100%;height:${h}px`;
+      pic.src = c.toDataURL('image/png'); sv.replaceWith(pic);
+    };
+    img.onerror = done;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(src));
+  })));
+  // остальные экраны приложения в снимок не нужны
+  const skip = el => el.id === 'main' || el.id === 'pdfview' || (el.classList && el.classList.contains('sheet'));
   const pages = [];
   const jpeg = c => new Promise(res => c.toBlob(b => b.arrayBuffer().then(a => res({ w: c.width, h: c.height, data: new Uint8Array(a) })), 'image/jpeg', 0.9));
   try {
     for (const el of box.querySelectorAll('.dk-slide')) {
-      const c = await html2canvas(el, { scale: 2, backgroundColor: '#0b0d12', logging: false, width: 1123, height: 794, windowWidth: 1123 });
+      const c = await html2canvas(el, { scale: 2, backgroundColor: '#0b0d12', logging: false, width: 1123, height: 794, windowWidth: 1123, ignoreElements: skip });
       pages.push(await jpeg(c));
     }
   } finally { box.remove(); }

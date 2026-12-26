@@ -247,14 +247,146 @@ h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 .pvbar{position:fixed;top:0;left:0;right:0;z-index:60;height:22px;background:#ff8a1f;color:#1a0d00;font-size:12px;font-weight:700;text-align:center;line-height:22px}
 .ver{text-align:center;color:#4b515d;font-size:12px;margin-top:24px}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+
+/* ---------- Вид v11 ---------- */
+:root{--bg:#08090d;--card:#13161e;--card2:#1b1f29;--line:rgba(255,255,255,.075);--text:#f3f4f7;--muted:#9298a6;--gold:#e0bb8c;--isl:max(14px,calc(env(safe-area-inset-bottom) - 8px))}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 110% 38% at 50% -6%,rgba(224,187,140,.13),transparent 70%)}
+html{background:var(--bg)}body{background:none}
+button{transition:transform .15s ease,background-color .2s,color .2s}
+.iconbtn:active,.go:active,.act button:active,.chips button:active,.lnk button:active,.add:active,.chk:active,.sheet .x:active,.pill:active{transform:scale(.97)}
+/* Верх: переключатель и шестерёнка в одну строку */
+header,.pv header{top:0;padding:calc(env(safe-area-inset-top) + 22px) 16px 12px;background:linear-gradient(#08090d 86%,rgba(8,9,13,0));-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+header>*{pointer-events:auto}
+header #hr{margin-left:auto}
+h1{font-size:28px;letter-spacing:-.6px}
+.iconbtn{width:46px;height:46px;border:0;border-radius:50%;background:rgba(32,35,46,.85)}
+.pdfbtn{width:auto;padding:0 18px;border-radius:23px;font-size:15px}
+.clock{font-size:26px;font-weight:700;line-height:46px}
+main,.pv main{padding:calc(env(safe-area-inset-top) + 88px) 16px calc(env(safe-area-inset-bottom) + 112px)}
+body.resting main{padding-bottom:calc(env(safe-area-inset-bottom) + 186px)}
+/* Переключатель в шапке: стоит на месте при прокрутке и свайпе */
+#sg:empty,#ttl:empty{display:none}
+#sg{flex:1;min-width:0;margin-right:12px}
+.seg{margin:0;gap:0;height:46px;padding:4px;border-radius:15px;background:#181b24}
+.seg button,.seg button.on{min-height:0;height:38px;padding:0 6px;border:0;border-radius:12px;background:none;text-align:center;display:flex;align-items:center;justify-content:center}
+.seg button.on{background:#2f3340;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.seg button b{margin:0;font-size:13px;line-height:1.15;font-weight:500;color:var(--muted)}
+.seg button.on b{color:var(--text);font-weight:600}
+.what{margin:0 4px 14px;font-size:15px;color:var(--muted)}
+.what b{color:var(--gold);font-weight:600}
+/* Нижний остров: две капсулы, между ними отдельно главная кнопка */
+nav{left:16px;right:16px;bottom:var(--isl);height:64px;padding:0;display:grid;grid-template-columns:1fr 128px 1fr;align-items:stretch;transform:none;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+nav::before,nav::after{content:'';position:absolute;top:0;bottom:0;width:calc(50% - 64px);z-index:-1;border:1px solid rgba(255,255,255,.1);border-radius:32px;background:rgba(28,31,41,.76);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.5);pointer-events:auto}
+nav::before{left:0}nav::after{right:0}
+nav [data-tab]{justify-content:center;gap:3px;margin:5px;padding:0;border-radius:27px;font-size:11px;font-weight:500;pointer-events:auto}
+nav [data-tab].on{background:rgba(255,255,255,.1)}
+.go{pointer-events:auto;align-self:center;justify-self:center;width:108px;height:64px;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:#191309;background:linear-gradient(150deg,#f4d6ac,#cf9f69);box-shadow:0 8px 24px rgba(214,167,112,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.go svg{width:23px;height:23px}
+.go.fin{color:var(--text);background:#2b303d;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1)}
+.go.fin svg{color:var(--green)}
+.under{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 96px);z-index:4;pointer-events:none;background:linear-gradient(transparent,rgba(8,9,13,.88))}
+/* Упражнения */
+.list{gap:10px}
+.row{padding:9px 8px 9px 9px;border:0;border-radius:22px;gap:14px;background:rgba(24,27,36,.8)}
+.row .th{width:78px;height:63px;border-radius:15px;background:radial-gradient(circle at 50% 35%,#242936,#12151c)}
+.row .nm{font-size:16.5px;font-weight:600;letter-spacing:-.1px}
+.row .sb{font-size:14px;margin-top:4px}
+.row.done{background:rgba(29,52,43,.62)}
+.segs{display:flex;gap:4px;margin-top:8px;max-width:120px}
+.segs i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+.segs i.on{background:var(--gold)}
+.row.done .segs i{background:var(--green)}
+.pill{border:0;border-radius:12px;padding:9px 11px;font-size:13px}
+.add{border-radius:20px;border-color:rgba(255,255,255,.14);padding:16px}
+/* Во время тренировки: название на всю ширину, «Пропуск» — под ним справа */
+body[data-scr=work] .row{display:grid;grid-template-columns:76px minmax(0,1fr) 30px;gap:12px}
+body[data-scr=work] .row .th{width:76px;height:61px}
+body[data-scr=work] .row .tx{grid-column:2;grid-row:1;align-self:center;min-height:58px;padding-bottom:2px}
+body[data-scr=work] .row .sb{white-space:nowrap}
+body[data-scr=work] .row .segs{width:96px}
+body[data-scr=work] .row .pill{grid-column:2;grid-row:1;justify-self:end;align-self:end;padding:9px 10px}
+body[data-scr=work] .row .grip{grid-column:3;width:30px}
+body.resting .pvbar{display:none}
+/* Мышцы в карточке упражнения */
+.work{margin-top:12px;padding:4px 15px;border-radius:18px;background:rgba(24,27,36,.9)}
+.work div{display:flex;align-items:baseline;gap:9px;padding:10px 0;font-size:15px;line-height:1.3}
+.work div+div{border-top:1px solid var(--line)}
+.work i{flex:none;width:9px;height:9px;border-radius:50%;background:#ff9a3d}
+.work i.h{background:rgba(255,154,61,.38)}
+.work span{flex:none;width:80px;color:var(--muted)}
+.work b{font-weight:600}
+.work+.cue{margin-top:14px}
+.hsub{margin:-6px 4px 14px;font-size:14px;line-height:1.35;color:var(--muted)}
+.cnt b small{font-size:13px;font-weight:500;color:var(--muted)}
+.cnt b{white-space:nowrap}
+.cnt .up{font-size:13px;font-weight:600;color:var(--green)}
+/* Отдых */
+.restfix,.restfix.low{bottom:calc(var(--isl) + 76px)}
+.rest{border:0;border-radius:26px;padding:9px 9px 9px 18px;background:rgba(28,31,41,.76);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.1)}
+.rest .tm{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.rest .bar{background:rgba(224,187,140,.2)}
+.rest button{border-radius:18px;background:rgba(255,255,255,.09)}
+.rest.end{box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 0 1.5px var(--green)}
+/* Окна */
+.sheet{background:var(--bg)}
+.sheet .hd,.pv .sheet .hd{padding:calc(env(safe-area-inset-top) + 22px) 16px 10px}
+.sheet .hd h2{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.sheet .hd .x{width:44px;height:44px;border-radius:50%;font-size:17px;color:var(--text);background:rgba(32,35,46,.85)}
+.fig{border-radius:28px;background:radial-gradient(circle at 50% 32%,#2a2f3d,#12151c 72%)}
+.exname{font-size:27px;letter-spacing:-.6px;margin-top:20px}
+.cue{font-size:16px;line-height:1.45;margin-top:8px}
+.last{border-radius:16px;padding:13px 15px;font-size:15px;margin-top:16px}
+.set{border:0;border-radius:20px;padding:8px;background:rgba(24,27,36,.9)}
+.set.ok{background:rgba(29,60,47,.7)}
+.set .n{font-weight:600}
+.step{height:48px;border-radius:15px;background:rgba(0,0,0,.28)}
+.step button{height:48px}
+.step input{font-size:19px;font-weight:700}
+.chk{width:50px;height:48px;border-radius:15px;background:rgba(255,255,255,.09)}
+.lnk button,.act button,.chips button{border:0;background:var(--card2)}
+.lnk button{height:46px;border-radius:15px;font-size:15px}
+.act button{height:54px;border-radius:18px;font-weight:600;font-size:16px}
+.act .pri,.dlg .bt .pri{background:linear-gradient(150deg,#f4d6ac,#cf9f69);color:#191309}
+.chips button{border-radius:15px;padding:12px 16px}
+.chips button.on{background:var(--gold);color:#191309;font-weight:700}
+h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:-.3px;margin:30px 4px 12px}
+.sheet .bd>h3:first-child{margin-top:10px}
+.hist div{border-radius:16px;padding:13px 15px;font-size:15px}
+/* История */
+.tiles{gap:10px}
+.tile{border:0;border-radius:20px;padding:15px 13px;background:rgba(24,27,36,.8)}
+.tile b{font-size:28px;letter-spacing:-.8px;line-height:1.1}
+.tile b.hm{font-size:24px;line-height:31px}
+.tile span{display:block;margin-top:4px;font-size:12.5px;line-height:1.25}
+.sum{gap:10px}.sum .tile b{font-size:24px}
+.cal{border:0;border-radius:24px;padding:16px 14px;background:rgba(24,27,36,.8);overflow:hidden}
+.calh b{font-size:18px;font-weight:700;letter-spacing:-.2px}
+.calh button{width:40px;height:40px;border-radius:50%;color:var(--text)}
+.grid7 .d{font-size:15px}
+.grid7 .d.A{background:linear-gradient(150deg,#f4d6ac,#cf9f69)}
+.grid7 .d.B{background:linear-gradient(150deg,#a3c0ff,#6a92f0)}
+.grid7 .d.today{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.legend{flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.cnt{padding-right:8px}.cnt b{font-size:22px;font-weight:700}
+.chart{border-radius:20px;background:rgba(24,27,36,.8)}
+.cards{gap:10px}.card{border:0;border-radius:20px}.card .cf{background:radial-gradient(circle at 50% 35%,#242936,#12151c)}
+.card .cn{padding:10px 13px 0;font-size:15px}.card .cs{padding:8px 13px 13px}
+.pslot{border-radius:20px;border-color:transparent}
+.dlg{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg .box{border:0;border-radius:28px;padding:22px 16px 14px;background:#181b24}
+.dlg h4{font-size:20px;letter-spacing:-.3px;text-align:center}.dlg p{text-align:center}
+.dlg .bt button{height:54px;border-radius:18px;font-weight:600}
+.toast{top:auto;bottom:calc(var(--isl) + 84px);border-radius:16px;background:#2b303d}
+.pvbar{top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--isl) + 70px);height:auto;line-height:1;padding:6px 12px;border-radius:12px;background:#ff9f0a;font-weight:600;white-space:nowrap;pointer-events:none;z-index:7}
 </style>
 </head>
 <body>
-<header><h1 id="ttl"></h1><div id="hr"></div></header>
+<header><div id="sg"></div><h1 id="ttl"></h1><div id="hr"></div></header>
 <main id="main"></main>
-<div class="dock" id="dock"></div>
+<div class="under"></div>
 <nav id="nav">
   <button data-tab="w" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Тренировка</button>
+  <button class="go" id="go"></button>
   <button data-tab="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>История</button>
 </nav>
 <div class="restfix" id="restfix"></div>
@@ -266,12 +398,35 @@ h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 const PREVIEW = true;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 10;
+const VERSION = 13;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
   B: ['pulldown', 'bbrow', 'dbrow', 'pullover', 'curl', 'hammer', 'legraise'],
 };
+// Какие мышцы работают: главные и помогающие (простыми словами)
+const WORK = {
+  bench: ['Грудь — середина и низ', 'трицепс, передняя часть плеч'],
+  incline: ['Грудь — верх', 'передняя часть плеч, трицепс'],
+  pecdeck: ['Грудь — середина', 'передняя часть плеч'],
+  dbpress: ['Плечи — передняя и средняя часть', 'трицепс'],
+  lateral: ['Плечи — средняя часть', 'верх спины (трапеции)'],
+  pushdown: ['Трицепс — задняя часть руки', ''],
+  ohext: ['Трицепс — длинная головка', ''],
+  crunch: ['Пресс — верх', ''],
+  pulldown: ['Спина — широчайшие', 'бицепс, середина спины'],
+  bbrow: ['Спина — середина и широчайшие', 'бицепс, поясница, задняя часть плеч'],
+  dbrow: ['Спина — широчайшие', 'бицепс, середина спины'],
+  pullover: ['Спина — широчайшие', 'грудь, трицепс'],
+  curl: ['Бицепс — передняя часть руки', 'предплечья'],
+  hammer: ['Бицепс и плечевая мышца', 'предплечья'],
+  legraise: ['Пресс — низ', 'передняя часть бёдер'],
+  closegrip: ['Трицепс', 'грудь, передняя часть плеч'],
+  skull: ['Трицепс', ''],
+  ohp: ['Плечи — передняя и средняя часть', 'трицепс, пресс'],
+  rgpulldown: ['Спина — широчайшие', 'бицепс'],
+};
+const workHtml = id => { const w = WORK[id] || [EXM[id].m, '']; return `<div class="work"><div><i></i><span>Работает</span><b>${w[0]}</b></div>${w[1] ? `<div><i class="h"></i><span>Помогают</span><b>${w[1]}</b></div>` : ''}</div>`; };
 const TYPE_NAME = { A: 'Грудь, плечи, трицепс', B: 'Спина, бицепс' };
 const $ = s => document.querySelector(s);
 const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -518,14 +673,16 @@ async function finishWorkout() {
 let tab = 'w', choose = null, calM = null;
 function render() {
   const y = window.scrollY;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  $('#ttl').style.fontSize = tab === 'w' && db.active ? '20px' : '';
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#sg').innerHTML = '';
+  $('#ttl').style.fontSize = tab === 'w' && db.active ? '21px' : '';
+  document.body.dataset.scr = tab === 'h' ? 'hist' : db.active ? 'work' : 'idle';
   if (tab === 'w') renderWorkout();
   if (tab === 'h') renderHistory();
   renderDock();
   window.scrollTo(0, y);
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => {
   if (tab === b.dataset.tab) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   tab = b.dataset.tab; render(); window.scrollTo(0, 0);
 });
@@ -545,7 +702,7 @@ function renderWorkout() {
       a.items.map((it, i) => {
         const ex = EXM[it.id];
         const all = doneSets(it).length && doneSets(it).length === it.sets.length;
-        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figSvg(ex, 1, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${itemSub(it)}</div></div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
+        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figSvg(ex, 1, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${itemSub(it)}</div>${it.skip ? '' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
       }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
     main.querySelectorAll('[data-skip]').forEach(b => b.onclick = e => {
       e.stopPropagation();
@@ -561,7 +718,9 @@ function renderWorkout() {
   $('#gear').onclick = openSettings;
   const type = choose || db.next;
   let html = '';
-  html += `<div class="seg">${['A', 'B'].map(t => `<button data-t="${t}" class="${t === type ? 'on' : ''}">${db.next === t ? '<i>следующая</i>' : ''}<b>${TYPE_NAME[t]}</b></button>`).join('')}</div>`;
+  $('#sg').innerHTML = `<div class="seg">${['A', 'B'].map(t => `<button data-t="${t}" class="${t === type ? 'on' : ''}"><b>${TYPE_NAME[t]}</b></button>`).join('')}</div>`;
+  const cnt = db.prog[type].length;
+  html += `<p class="what">${db.next === type ? '<b>Следующая</b> · ' : ''}${cnt} ${plural(cnt, 'упражнение', 'упражнения', 'упражнений')}</p>`;
   html += `<div class="list" id="list">` + db.prog[type].map((id, i) => {
     const ex = EXM[id];
     const l = lastFor(id);
@@ -570,7 +729,7 @@ function renderWorkout() {
     return `<div class="row" data-i="${i}">${figSvg(ex, 1, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${sub}</div></div><div class="grip">${ICON.grip}</div></div>`;
   }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
   main.innerHTML = html;
-  main.querySelectorAll('.seg button').forEach(b => b.onclick = () => { choose = b.dataset.t; render(); });
+  document.querySelectorAll('#sg button').forEach(b => b.onclick = () => { choose = b.dataset.t; render(); });
   bindRows(db.prog[type], i => openExerciseInfo(db.prog[type][i], type), arr => { db.prog[type] = arr; save(); });
   $('#addEx').onclick = () => pickExercise(type);
 }
@@ -586,7 +745,7 @@ function bindRows(arr, onTap, onReorder) {
       e.preventDefault();
       y0 = e.clientY; idx = +row.dataset.i; target = idx;
       rows = [...list.querySelectorAll('.row')];
-      h = row.offsetHeight + 8;
+      h = row.offsetHeight + 10;
       row.classList.add('drag');
       grip.setPointerCapture(e.pointerId);
     });
@@ -622,10 +781,8 @@ function bindRows(arr, onTap, onReorder) {
 }
 
 function renderDock() {
-  const dock = $('#dock');
   const a = db.active;
   const rf = $('#restfix');
-  rf.classList.toggle('low', tab !== 'w');
   rf.innerHTML = a && db.restEnd ? `<div class="rest" id="rest"><div class="bar" id="rbar"></div><span class="lbl" id="rlbl">Отдых</span><span class="tm" id="rtm"></span><button id="rm">−15</button><button id="rp">+15</button><button id="rx">✕</button></div>` : '';
   if ($('#rest')) {
     $('#rm').onclick = () => { db.restEnd = Math.max(Date.now(), db.restEnd - 15000); db.restDur = Math.max(15, db.restDur - 15); save(); tick(); };
@@ -633,11 +790,13 @@ function renderDock() {
     $('#rx').onclick = stopRest;
     $('#rlbl').onclick = $('#rtm').onclick = restMenu;
   }
-  if (tab !== 'w') { dock.innerHTML = ''; dock.style.display = 'none'; tick(); return; }
-  dock.style.display = '';
-  dock.innerHTML = a ? `<button class="big dark" id="fin">Завершить тренировку</button>` : `<button class="big" id="go">Начать тренировку</button>`;
-  if ($('#go')) $('#go').onclick = () => startWorkout(choose || db.next);
-  if ($('#fin')) $('#fin').onclick = finishWorkout;
+  document.body.classList.toggle('resting', !!$('#rest'));
+  // Главная кнопка — в центре острова: «Начать» или «Завершить»
+  const go = $('#go');
+  go.classList.toggle('fin', !!a);
+  go.setAttribute('aria-label', a ? 'Завершить тренировку' : 'Начать тренировку');
+  go.innerHTML = a ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Завершить' : '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>Начать';
+  go.onclick = a ? finishWorkout : () => { const t = choose || db.next; tab = 'w'; startWorkout(t); window.scrollTo(0, 0); };
   tick();
 }
 async function restMenu() {
@@ -681,7 +840,7 @@ function openExercise(i) {
     if (!sh.built) {
       sh.built = true;
       const l = lastFor(it.id);
-      sh.bd.innerHTML = `<svg class="fig" viewBox="0 0 200 160"></svg><div class="exname">${ex.n}</div><p class="cue">${ex.cue}</p>` +
+      sh.bd.innerHTML = `<svg class="fig" viewBox="0 0 200 160"></svg><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
         (l ? `<div class="last">Прошлый раз, ${dshort(l.s.start)}: <b>${setsTxt(doneSets(l.it))}</b></div>` : '') +
         `<div class="sets" id="sets"></div><div class="lnk"><button id="addSet">＋ Подход</button><button id="delSet">− Подход</button></div><div class="act" id="act"></div>`;
       animate(sh, ex, sh.bd.querySelector('.fig'));
@@ -733,7 +892,7 @@ function openExerciseInfo(id, type) {
   const ex = EXM[id];
   openSheet('', sh => {
     const st = statsFor(id);
-    sh.bd.innerHTML = `<svg class="fig" viewBox="0 0 200 160"></svg><div class="exname">${ex.n}</div><p class="cue">${ex.cue}</p>` +
+    sh.bd.innerHTML = `<svg class="fig" viewBox="0 0 200 160"></svg><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
       exHistoryHtml(st) + (type ? `<div class="act"><button class="warn" id="rm">Убрать из этой тренировки</button></div>` : '');
     animate(sh, ex, sh.bd.querySelector('.fig'));
     const rm = sh.bd.querySelector('#rm');
@@ -806,20 +965,81 @@ function renderHistory() {
     cells += `<button class="d ${ss ? ss[ss.length - 1].type : ''} ${k === today ? 'today' : ''}" data-k="${k}">${d}</button>`;
   }
   html += `<div class="cal"><div class="calh"><button id="pm">‹</button><b>${MONTHS[calM.m]} ${calM.y}</b><button id="nm">›</button></div><div class="grid7">${cells}</div><div class="legend"><span><i style="background:var(--gold)"></i>${TYPE_NAME.A}</span><span><i style="background:var(--blue)"></i>${TYPE_NAME.B}</span></div></div>`;
-  // сколько раз каждое упражнение
+  // Прогресс: с какого веса начал и какой лучший сейчас; без веса — повторы. Несделанных здесь нет
   const ids = [...new Set([...db.prog.A, ...db.prog.B, ...S.flatMap(s => s.items.map(i => i.id))])].filter(id => EXM[id]);
-  const rows = ids.map(id => ({ id, st: statsFor(id) })).sort((a, b) => b.st.count - a.st.count);
-  html += `<h3>Сколько раз сделал</h3><div class="list">` + rows.map(r => {
-    const ex = EXM[r.id];
-    return `<div class="row" data-id="${r.id}">${figSvg(ex, 1, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${r.st.best ? 'лучший ' + fw(r.st.best) + ' кг' : ex.m}</div></div><div class="cnt"><b>${r.st.count}</b><span>${plural(r.st.count, 'раз', 'раза', 'раз')}</span></div></div>`;
-  }).join('') + `</div>`;
+  const rows = ids.map(id => {
+    const st = statsFor(id);
+    if (!st.count) return null;
+    const kg = st.best > 0, val = x => kg ? x.mx : Math.max(0, ...x.ds.map(q => q.r || 0));
+    const l = kg ? st.list.filter(x => x.mx > 0) : st.list;
+    const from = val(l[0]), best = Math.max(...l.map(val));
+    return { id, kg, from, best, n: st.count, up: best - from };
+  }).filter(Boolean).sort((a, b) => b.kg - a.kg || b.up - a.up || b.n - a.n);
+  html += `<h3>Прогресс по упражнениям</h3>` + (rows.length ? `<p class="hsub">Лучший результат и насколько он вырос с первой тренировки</p><div class="list">` + rows.map(r => {
+    const un = v => r.kg ? 'кг' : plural(v, 'раз', 'раза', 'раз');
+    return `<div class="row" data-id="${r.id}">${figSvg(EXM[r.id], 1, 'th')}<div class="tx"><div class="nm">${EXM[r.id].n}</div><div class="sb">${r.n < 2 ? 'первый результат' : 'начал с ' + fw(r.from) + ' ' + (r.kg ? 'кг' : plural(r.from, 'раза', 'раз', 'раз'))}</div></div><div class="cnt"><b>${fw(r.best)} <small>${un(r.best)}</small></b>${r.up > 0 ? `<span class="up">+${fw(r.up)} ${un(r.up)}</span>` : ''}</div></div>`;
+  }).join('') + `</div>` : `<div class="empty" style="padding:18px 10px">Здесь появится, как растут твои веса, после первой тренировки.</div>`);
   html += photosHtml();
   $('#main').innerHTML = html;
-  $('#pm').onclick = () => { calM.m--; if (calM.m < 0) { calM.m = 11; calM.y--; } render(); };
-  $('#nm').onclick = () => { calM.m++; if (calM.m > 11) { calM.m = 0; calM.y++; } render(); };
+  $('#pm').onclick = () => monthStep(-1);
+  $('#nm').onclick = () => monthStep(1);
   document.querySelectorAll('.grid7 .d').forEach(b => b.onclick = () => { const ss = byDay[b.dataset.k]; if (ss) showSession(ss[ss.length - 1]); });
   document.querySelectorAll('.list .row').forEach(r => r.onclick = () => openExerciseInfo(r.dataset.id));
   bindPhotos();
+}
+
+function monthStep(d) { const t = new Date(calM.y, calM.m + d, 1); calM = { y: t.getFullYear(), m: t.getMonth() }; render(); }
+
+// ---------- свайп между экранами ----------
+// Порядок: первая тренировка → вторая → «История». Во время тренировки: тренировка → «История».
+// По календарю свайп листает месяцы.
+{
+  let x0 = null, y0 = 0, dx = 0, t0 = 0, horiz = null, cal = false, swiped = 0, off = () => {};
+  const pages = () => db.active ? ['w', 'h'] : ['A', 'B', 'h'];
+  const cur = () => tab === 'h' ? pages().length - 1 : db.active ? 0 : pages().indexOf(choose || db.next);
+  const can = () => cal || !!pages()[cur() + (dx < 0 ? 1 : -1)];
+  const parts = () => [...document.querySelectorAll(cal ? '.cal .grid7' : '#main > *')];
+  const move = (x, anim, op = 1) => parts().forEach(el => { el.style.transition = anim ? 'transform .22s ease-out, opacity .22s' : 'none'; el.style.transform = x ? `translateX(${x}px)` : ''; el.style.opacity = op === 1 ? '' : op; });
+  const onMove = e => {
+    if (x0 === null) return;
+    if (e.touches.length !== 1) { if (horiz) move(0, true); x0 = null; return; }
+    dx = e.touches[0].clientX - x0;
+    const dy = e.touches[0].clientY - y0;
+    if (horiz === null) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      horiz = Math.abs(dx) > Math.abs(dy) * 1.3;
+      if (!horiz) { x0 = null; return; }
+    }
+    if (e.cancelable) e.preventDefault();
+    move(dx * (can() ? 0.7 : 0.18), false, can() ? Math.max(0.4, 1 - Math.abs(dx) / innerWidth) : 1);
+  };
+  const end = ok => {
+    if (x0 === null || !horiz) { x0 = null; return; }
+    x0 = null; swiped = Date.now();
+    const fast = Math.abs(dx) > 30 && Date.now() - t0 < 250;
+    if (!ok || !can() || !(Math.abs(dx) > 70 || fast)) return move(0, true);
+    const step = dx < 0 ? 1 : -1;
+    if (cal) monthStep(step);
+    else {
+      const p = pages()[cur() + step], was = tab;
+      if (p === 'h') tab = 'h'; else { tab = 'w'; if (p !== 'w') choose = p; }
+      render();
+      if (was !== tab) window.scrollTo(0, 0);
+    }
+    move(step * 60, false, 0.3); void document.body.offsetWidth; move(0, true);
+  };
+  const onEnd = () => { off(); end(true); }, onCancel = () => { off(); end(false); };
+  document.addEventListener('touchstart', e => {
+    off(); x0 = null;
+    const t = e.target;
+    if (e.touches.length !== 1 || stack.length || !t.closest || t.closest('nav, .dlg, .grip, .restfix, #pdfview, .sheet, input')) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); horiz = null; cal = !!t.closest('.cal');
+    // Слушаем элемент под пальцем: если экран перерисуется посреди свайпа, событие не потеряется
+    t.addEventListener('touchmove', onMove, { passive: false }); t.addEventListener('touchend', onEnd); t.addEventListener('touchcancel', onCancel);
+    off = () => { t.removeEventListener('touchmove', onMove); t.removeEventListener('touchend', onEnd); t.removeEventListener('touchcancel', onCancel); };
+  }, { passive: true });
+  // Палец проехал по упражнению — это свайп, окно не открываем
+  document.addEventListener('click', e => { if (Date.now() - swiped < 350 && e.target.closest('#main')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
 function showSession(s, fresh) {
@@ -829,7 +1049,7 @@ function showSession(s, fresh) {
     const nSets = done.reduce((a, i) => a + doneSets(i).length, 0);
     const ton = done.reduce((a, i) => a + doneSets(i).reduce((b, x) => b + (x.w || 0) * (x.r || 0), 0), 0);
     let html = `<div class="sum"><div class="tile"><b>${fmtDur((s.end - s.start) / 1000)}</b><span>время</span></div><div class="tile"><b>${done.length}</b><span>упражнений</span></div><div class="tile"><b>${nSets}</b><span>подходов</span></div><div class="tile"><b>${Math.round(ton).toLocaleString('ru')}</b><span>кг поднято всего</span></div></div>`;
-    html += `<h3>${TYPE_NAME[s.type]}</h3><div class="cards">` + s.items.filter(i => EXM[i.id]).map(i => { const ds = doneSets(i); return `<div class="card ${ds.length ? '' : 'skip'}">${figSvg(EXM[i.id], 1, 'cf')}<div class="cn">${EXM[i.id].n}</div><div class="cs">${ds.length ? ds.map((x, n) => `<div><span>${n + 1}</span>${x.w ? fw(x.w) + ' кг × ' : ''}${x.r || 0}</div>`).join('') : '<div class="sk">пропуск</div>'}</div></div>`; }).join('') + `</div>`;
+    html += `<h3>${TYPE_NAME[s.type]}</h3><div class="cards">` + done.filter(i => EXM[i.id]).map(i => { const ds = doneSets(i); return `<div class="card ${ds.length ? '' : 'skip'}">${figSvg(EXM[i.id], 1, 'cf')}<div class="cn">${EXM[i.id].n}</div><div class="cs">${ds.length ? ds.map((x, n) => `<div><span>${n + 1}</span>${x.w ? fw(x.w) + ' кг × ' : ''}${x.r || 0}</div>`).join('') : '<div class="sk">пропуск</div>'}</div></div>`; }).join('') + `</div>`;
     html += fresh ? `<div class="act"><button class="pri" id="ok">Отлично</button></div>` : `<div class="act"><button class="warn" id="del">Удалить тренировку</button></div>`;
     sh.bd.innerHTML = html;
     if (fresh) sh.bd.querySelector('#ok').onclick = closeTop;
