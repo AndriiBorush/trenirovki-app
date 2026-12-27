@@ -78,7 +78,8 @@ body.sheeted .restfix{bottom:calc(env(safe-area-inset-bottom) + 12px)}
 .sheet .hd h2{margin:0;font-size:20px;font-weight:650}
 .sheet .hd .x{width:40px;height:40px;border-radius:20px;background:var(--card2);display:grid;place-items:center;font-size:20px;color:var(--muted)}
 .sheet .bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(env(safe-area-inset-bottom) + 100px)}
-.fig{pointer-events:none;width:100%;aspect-ratio:200/160;border-radius:20px;background:var(--card);display:block}
+.fig>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig{position:relative;overflow:hidden;pointer-events:none;width:100%;aspect-ratio:200/160;border-radius:20px;background:var(--card);display:block}
 .exname{font-size:24px;font-weight:700;margin:14px 0 2px;letter-spacing:-.3px}
 .exmeta{color:var(--muted);font-size:15px}
 .cue{margin:10px 0 0;font-size:15px;color:#c6cad3}
@@ -279,7 +280,11 @@ nav{left:16px;right:16px;bottom:var(--isl);height:64px;padding:0;display:grid;gr
 nav::before,nav::after{content:'';position:absolute;top:0;bottom:0;width:calc(50% - 64px);z-index:-1;border:1px solid rgba(255,255,255,.1);border-radius:32px;background:rgba(28,31,41,.76);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.5);pointer-events:auto}
 nav::before{left:0}nav::after{right:0}
 nav [data-tab]{justify-content:center;gap:3px;margin:5px;padding:0;border-radius:27px;font-size:11px;font-weight:500;pointer-events:auto}
-nav [data-tab].on{background:rgba(255,255,255,.1)}
+nav [data-tab]{position:relative;-webkit-tap-highlight-color:transparent}
+nav [data-tab].on{font-weight:600}
+/* Выбранный раздел, как в «Финансах»: полоска на краю панели и мягкий свет от неё */
+nav [data-tab].on::before{content:'';position:absolute;top:-6px;left:50%;width:22px;height:2.5px;margin-left:-11px;border-radius:0 0 3px 3px;background:var(--gold);box-shadow:0 0 10px 1px color-mix(in srgb,var(--gold) 85%,transparent)}
+nav [data-tab].on::after{content:'';position:absolute;top:-5px;left:0;right:0;height:54px;border-radius:27px 27px 0 0;background:radial-gradient(ellipse 42px 52px at 50% 0,color-mix(in srgb,var(--gold) 30%,transparent),transparent);pointer-events:none}
 .go{pointer-events:auto;align-self:center;justify-self:center;width:108px;height:64px;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:#191309;background:linear-gradient(150deg,#f4d6ac,#cf9f69);box-shadow:0 8px 24px rgba(214,167,112,.35),inset 0 1px 0 rgba(255,255,255,.45)}
 .go svg{width:23px;height:23px}
 .go.fin{color:var(--text);background:#2b303d;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1)}
@@ -391,6 +396,8 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 </nav>
 <div class="restfix" id="restfix"></div>
 <div class="toast" id="toast"></div>
+<script src="man.js"></script>
+<script src="pics.js"></script>
 <script src="figs.js"></script>
 <script src="report.js"></script>
 <script>
@@ -398,7 +405,7 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 const PREVIEW = false;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 13;
+const VERSION = 15;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
@@ -486,7 +493,7 @@ function statsFor(id) {
 // ---------- мелочи интерфейса ----------
 let toastT;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
-function figSvg(ex, k = 1, cls = '') { return `<svg class="${cls}" viewBox="0 0 200 160">${FIG.svg(ex, k)}</svg>`; }
+function figPic(ex, cls = '') { return `<img alt="" class="${cls}" src="${FIG.pic(ex.id)}">`; }
 const ICON = {
   grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -572,14 +579,15 @@ function closeTop() {
 function closeAll() { while (stack.length) { const sh = stack.pop(); if (sh.anim) cancelAnimationFrame(sh.anim); sh.el.remove(); } document.body.classList.remove('sheeted'); render(); }
 
 // живой рисунок: поза плавно ходит туда-обратно
-function animate(sh, ex, svgEl) {
-  const t0 = performance.now();
+function animate(sh, ex, el) {
+  const t0 = performance.now(), show = FIG.mount(el, ex);
   const step = now => {
     const ph = ((now - t0) / 2600) % 1;
     let k = ph < 0.5 ? ph * 2 : 2 - ph * 2;
     k = Math.min(1, Math.max(0, (k - 0.1) / 0.8));
     k = k * k * (3 - 2 * k);
-    svgEl.innerHTML = FIG.svg(ex, k);
+    // холст один на всех: рисует только верхнее окно
+    if (stack[stack.length - 1] === sh) show(k);
     sh.anim = requestAnimationFrame(step);
   };
   sh.anim = requestAnimationFrame(step);
@@ -702,7 +710,7 @@ function renderWorkout() {
       a.items.map((it, i) => {
         const ex = EXM[it.id];
         const all = doneSets(it).length && doneSets(it).length === it.sets.length;
-        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figSvg(ex, 1, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${itemSub(it)}</div>${it.skip ? '' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
+        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${itemSub(it)}</div>${it.skip ? '' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
       }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
     main.querySelectorAll('[data-skip]').forEach(b => b.onclick = e => {
       e.stopPropagation();
@@ -726,7 +734,7 @@ function renderWorkout() {
     const l = lastFor(id);
     const n = l ? doneSets(l.it).length : ex.sets;
     const sub = n + ' ' + plural(n, 'подход', 'подхода', 'подходов');
-    return `<div class="row" data-i="${i}">${figSvg(ex, 1, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${sub}</div></div><div class="grip">${ICON.grip}</div></div>`;
+    return `<div class="row" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${sub}</div></div><div class="grip">${ICON.grip}</div></div>`;
   }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
   main.innerHTML = html;
   document.querySelectorAll('#sg button').forEach(b => b.onclick = () => { choose = b.dataset.t; render(); });
@@ -840,7 +848,7 @@ function openExercise(i) {
     if (!sh.built) {
       sh.built = true;
       const l = lastFor(it.id);
-      sh.bd.innerHTML = `<svg class="fig" viewBox="0 0 200 160"></svg><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
+      sh.bd.innerHTML = `<div class="fig"></div><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
         (l ? `<div class="last">Прошлый раз, ${dshort(l.s.start)}: <b>${setsTxt(doneSets(l.it))}</b></div>` : '') +
         `<div class="sets" id="sets"></div><div class="lnk"><button id="addSet">＋ Подход</button><button id="delSet">− Подход</button></div><div class="act" id="act"></div>`;
       animate(sh, ex, sh.bd.querySelector('.fig'));
@@ -892,7 +900,7 @@ function openExerciseInfo(id, type) {
   const ex = EXM[id];
   openSheet('', sh => {
     const st = statsFor(id);
-    sh.bd.innerHTML = `<svg class="fig" viewBox="0 0 200 160"></svg><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
+    sh.bd.innerHTML = `<div class="fig"></div><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
       exHistoryHtml(st) + (type ? `<div class="act"><button class="warn" id="rm">Убрать из этой тренировки</button></div>` : '');
     animate(sh, ex, sh.bd.querySelector('.fig'));
     const rm = sh.bd.querySelector('#rm');
@@ -926,7 +934,7 @@ function pickExercise(type) {
   const inProg = db.active ? db.active.items.map(x => x.id) : db.prog[type];
   const rest = FIG.EX.filter(e => !inProg.includes(e.id));
   openSheet('Добавить упражнение', sh => {
-    sh.bd.innerHTML = rest.length ? `<div class="list">` + rest.map(e => `<div class="row" data-id="${e.id}">${figSvg(e, 1, 'th')}<div class="tx"><div class="nm">${e.n}</div><div class="sb">${e.m}</div></div></div>`).join('') + `</div>` : `<div class="empty">Все упражнения уже в тренировке.</div>`;
+    sh.bd.innerHTML = rest.length ? `<div class="list">` + rest.map(e => `<div class="row" data-id="${e.id}">${figPic(e, 'th')}<div class="tx"><div class="nm">${e.n}</div><div class="sb">${e.m}</div></div></div>`).join('') + `</div>` : `<div class="empty">Все упражнения уже в тренировке.</div>`;
     sh.bd.querySelectorAll('.row').forEach(r => r.onclick = () => {
       const id = r.dataset.id;
       if (db.active) {
@@ -977,7 +985,7 @@ function renderHistory() {
   }).filter(Boolean).sort((a, b) => b.kg - a.kg || b.up - a.up || b.n - a.n);
   html += `<h3>Прогресс по упражнениям</h3>` + (rows.length ? `<p class="hsub">Лучший результат и насколько он вырос с первой тренировки</p><div class="list">` + rows.map(r => {
     const un = v => r.kg ? 'кг' : plural(v, 'раз', 'раза', 'раз');
-    return `<div class="row" data-id="${r.id}">${figSvg(EXM[r.id], 1, 'th')}<div class="tx"><div class="nm">${EXM[r.id].n}</div><div class="sb">${r.n < 2 ? 'первый результат' : 'начал с ' + fw(r.from) + ' ' + (r.kg ? 'кг' : plural(r.from, 'раза', 'раз', 'раз'))}</div></div><div class="cnt"><b>${fw(r.best)} <small>${un(r.best)}</small></b>${r.up > 0 ? `<span class="up">+${fw(r.up)} ${un(r.up)}</span>` : ''}</div></div>`;
+    return `<div class="row" data-id="${r.id}">${figPic(EXM[r.id], 'th')}<div class="tx"><div class="nm">${EXM[r.id].n}</div><div class="sb">${r.n < 2 ? 'первый результат' : 'начал с ' + fw(r.from) + ' ' + (r.kg ? 'кг' : plural(r.from, 'раза', 'раз', 'раз'))}</div></div><div class="cnt"><b>${fw(r.best)} <small>${un(r.best)}</small></b>${r.up > 0 ? `<span class="up">+${fw(r.up)} ${un(r.up)}</span>` : ''}</div></div>`;
   }).join('') + `</div>` : `<div class="empty" style="padding:18px 10px">Здесь появится, как растут твои веса, после первой тренировки.</div>`);
   html += photosHtml();
   $('#main').innerHTML = html;
@@ -1049,7 +1057,7 @@ function showSession(s, fresh) {
     const nSets = done.reduce((a, i) => a + doneSets(i).length, 0);
     const ton = done.reduce((a, i) => a + doneSets(i).reduce((b, x) => b + (x.w || 0) * (x.r || 0), 0), 0);
     let html = `<div class="sum"><div class="tile"><b>${fmtDur((s.end - s.start) / 1000)}</b><span>время</span></div><div class="tile"><b>${done.length}</b><span>упражнений</span></div><div class="tile"><b>${nSets}</b><span>подходов</span></div><div class="tile"><b>${Math.round(ton).toLocaleString('ru')}</b><span>кг поднято всего</span></div></div>`;
-    html += `<h3>${TYPE_NAME[s.type]}</h3><div class="cards">` + done.filter(i => EXM[i.id]).map(i => { const ds = doneSets(i); return `<div class="card ${ds.length ? '' : 'skip'}">${figSvg(EXM[i.id], 1, 'cf')}<div class="cn">${EXM[i.id].n}</div><div class="cs">${ds.length ? ds.map((x, n) => `<div><span>${n + 1}</span>${x.w ? fw(x.w) + ' кг × ' : ''}${x.r || 0}</div>`).join('') : '<div class="sk">пропуск</div>'}</div></div>`; }).join('') + `</div>`;
+    html += `<h3>${TYPE_NAME[s.type]}</h3><div class="cards">` + done.filter(i => EXM[i.id]).map(i => { const ds = doneSets(i); return `<div class="card ${ds.length ? '' : 'skip'}">${figPic(EXM[i.id], 'cf')}<div class="cn">${EXM[i.id].n}</div><div class="cs">${ds.length ? ds.map((x, n) => `<div><span>${n + 1}</span>${x.w ? fw(x.w) + ' кг × ' : ''}${x.r || 0}</div>`).join('') : '<div class="sk">пропуск</div>'}</div></div>`; }).join('') + `</div>`;
     html += fresh ? `<div class="act"><button class="pri" id="ok">Отлично</button></div>` : `<div class="act"><button class="warn" id="del">Удалить тренировку</button></div>`;
     sh.bd.innerHTML = html;
     if (fresh) sh.bd.querySelector('#ok').onclick = closeTop;

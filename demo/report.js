@@ -107,7 +107,7 @@ function deckHtml(from, to, list, shots = []) {
       const x = EXM[e.id];
       const p = e.pts;
       const gain = p.length >= 2 ? p[p.length - 1].y - p[0].y : 0;
-      return `<div class="dk-card"><svg viewBox="0 0 200 160" width="214" height="171">${FIG.svg(x, 1)}</svg><div class="dk-cn">${x.n}</div>
+      return `<div class="dk-card"><img alt="" src="${FIG.pic(x.id)}" style="display:block;background:#0e1016;width:100%;aspect-ratio:200/160"><div class="dk-cn">${x.n}</div>
         <div class="dk-cc"><b>${e.count}</b> ${plural(e.count, 'раз', 'раза', 'раз')} · ${e.sets} ${plural(e.sets, 'подход', 'подхода', 'подходов')}</div>
         <div class="dk-cw">${e.best ? 'лучший ' + fw(e.best) + ' кг' : e.reps + ' ' + plural(e.reps, 'повтор', 'повтора', 'повторов')}${gain > 0 ? ` <i class="up">+${fw(gain)} кг</i>` : ''}</div></div>`;
     }).join('') + `</div>`);
@@ -238,21 +238,7 @@ async function buildDeckPdf(html, name) {
   box.style.cssText = 'position:fixed;left:0;top:0;width:1123px;z-index:-1;pointer-events:none';
   box.innerHTML = html;
   document.body.appendChild(box);
-  // рисунки упражнений — сразу готовыми картинками, иначе сборка идёт очень долго
-  await Promise.all([...box.querySelectorAll('.dk-card svg')].map(sv => new Promise(done => {
-    const q = sv.getBoundingClientRect(), w = Math.round(q.width), h = Math.round(q.height), img = new Image();
-    const src = sv.cloneNode(true);
-    src.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); src.setAttribute('width', w * 2); src.setAttribute('height', h * 2);
-    img.onload = () => {
-      const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const pic = new Image(); pic.onload = pic.onerror = done;
-      pic.style.cssText = `display:block;background:#0e1016;width:100%;height:${h}px`;
-      pic.src = c.toDataURL('image/png'); sv.replaceWith(pic);
-    };
-    img.onerror = done;
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(src));
-  })));
+  await Promise.all([...box.querySelectorAll('.dk-card img')].map(im => im.decode().catch(() => 0)));
   // остальные экраны приложения в снимок не нужны
   const skip = el => el.id === 'main' || el.id === 'pdfview' || (el.classList && el.classList.contains('sheet'));
   const pages = [];
