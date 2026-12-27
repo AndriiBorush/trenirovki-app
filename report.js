@@ -29,17 +29,22 @@ function periodLabel(from, to) {
   return MONTHS[a.getMonth()] + (a.getFullYear() !== b.getFullYear() ? ' ' + a.getFullYear() : '') + ' — ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
 }
 
-let reportPick = 'cur';
+let reportPick = 'cur', reportPhotos = false;
+// сколько фото попадёт в период
+const photosIn = (from, to) => { let n = 0; for (const [k, o] of Object.entries(slotsByMonth())) { const [y, m] = k.split('-'), d = new Date(+y, +m - 1, 1); if (d >= from && d < to) n += !!o.before + !!o.after; } return n; };
 function openReport() {
   openSheet('Отчёт', sh => {
     const P = periodPresets();
     const [, from, to] = P[reportPick];
     const list = db.sessions.filter(s => s.start >= +from && s.start < +to);
+    const np = photosIn(from, to), on = reportPhotos && np > 0;
     sh.bd.innerHTML = `<div class="chips">${Object.entries(P).map(([k, v]) => `<button data-k="${k}" class="${k === reportPick ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
       <p class="note" style="margin-top:14px">${periodLabel(from, to)} · тренировок: ${list.length}</p>
+      <div class="sws"><button class="sw ${on ? 'on' : ''}" id="wph" role="switch" aria-checked="${on}" ${np ? '' : 'disabled style="opacity:.5"'}><span>Добавить фото прогресса<small>${np ? np + ' фото за этот период' : 'за этот период фото нет'}</small></span><i></i></button></div>
       <div class="act"><button class="pri" id="mk" ${list.length ? '' : 'disabled style="opacity:.4"'}>Создать отчёт</button></div>`;
     sh.bd.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { reportPick = b.dataset.k; sh.refresh(); });
-    sh.bd.querySelector('#mk').onclick = () => { if (list.length) showDeck(from, to, list); };
+    sh.bd.querySelector('#mk').onclick = () => { if (list.length) showDeck(from, to, list, on); };
+    sh.bd.querySelector('#wph').onclick = () => { reportPhotos = !reportPhotos; sh.refresh(); };
   });
 }
 
@@ -185,8 +190,8 @@ async function periodShots(from, to) {
   }
   return out;
 }
-async function showDeck(from, to, list) {
-  const html = deckHtml(from, to, list, await periodShots(from, to));
+async function showDeck(from, to, list, withPhotos) {
+  const html = deckHtml(from, to, list, withPhotos ? await periodShots(from, to) : []);
   const name = 'Тренировки — ' + periodLabel(from, to);
   closeDeck();
   const v = document.createElement('div');

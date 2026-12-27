@@ -142,8 +142,7 @@ h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 .pstrip button{flex:none;width:96px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--card);position:relative}
 .pstrip img{width:100%;height:100%;object-fit:cover;display:block}
 .pstrip span{position:absolute;left:6px;bottom:5px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000}
-.pmonths{display:flex;flex-direction:column;gap:14px}
-.pml{font-size:15px;font-weight:600;margin:0 2px 8px;text-transform:capitalize}
+.calh button:disabled{opacity:.25}
 .ppair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pslot{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);position:relative;display:block;width:100%}
 .pslot img{width:100%;height:100%;object-fit:cover;display:block}
@@ -375,8 +374,9 @@ body.resting .pvbar{display:none}
 .set.ok{background:rgba(29,60,47,.7)}
 .set .n{font-weight:600}
 .step{height:48px;border-radius:15px;background:rgba(0,0,0,.28)}
-.step button{height:48px}
-.step input{font-size:19px;font-weight:700}
+.step button{height:48px;width:30px;flex:none}
+.step:first-of-type{flex:1.3}
+.step input{font-size:18px;font-weight:700}
 .chk{width:50px;height:48px;border-radius:15px;background:rgba(255,255,255,.09)}
 .lnk button,.act button,.chips button{border:0;background:var(--card2)}
 .lnk button{height:46px;border-radius:15px;font-size:15px}
@@ -412,6 +412,7 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 /* Выключатели в настройках */
 .sws{border-radius:20px;background:rgba(24,27,36,.9);padding:0 16px;margin-bottom:12px}
 .sw{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:56px;font-size:16.5px;font-weight:600;text-align:left}
+.sw small{display:block;margin-top:2px;font-size:13.5px;font-weight:400;color:var(--muted)}
 .sw+.sw{border-top:1px solid var(--line)}
 .sw i{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:rgba(255,255,255,.14);transition:background-color .2s}
 .sw i::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
@@ -420,6 +421,8 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 .legend{flex-wrap:wrap;gap:6px 14px;font-size:13px}
 .cnt{padding-right:8px}.cnt b{font-size:22px;font-weight:700}
 .chart{border-radius:20px;background:rgba(24,27,36,.8)}
+.pcal{border-radius:24px;padding:16px 14px 14px;background:rgba(24,27,36,.8);overflow:hidden}.pcal .calh{margin-bottom:12px}.pcal .pslot{background:rgba(0,0,0,.28)}
+.pcal .pslot.empty{border-color:rgba(255,255,255,.14)}
 .cards{gap:10px}.card{border:0;border-radius:20px}.card .cf{background:radial-gradient(circle at 50% 35%,#242936,#12151c)}
 .card .cn{padding:10px 13px 0;font-size:15px}.card .cs{padding:8px 13px 13px}
 .pslot{border-radius:20px;border-color:transparent}
@@ -451,7 +454,7 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 const PREVIEW = true;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 16;
+const VERSION = 18;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
@@ -511,8 +514,8 @@ const usedTypes = L => TYPES.filter(t => shown().includes(t) || L.some(s => s.ty
 // Значок гири; цвета и размер прописаны явно, чтобы он попадал и в отчёт
 const KB_ICON = '<svg class="kbi" viewBox="0 0 24 24" width="17" height="17"><path d="M7.6 10.2 6.7 5.6C6.4 3.9 7.4 2.6 9 2.6h6c1.6 0 2.6 1.3 2.3 3l-.9 4.6" fill="none" stroke="#e0bb8c" stroke-width="2.6" stroke-linecap="round"/><path d="M12 7.8a7.2 7.2 0 0 0-5.3 12.1c.5.6 1.2.9 2 .9h6.6c.8 0 1.5-.3 2-.9A7.2 7.2 0 0 0 12 7.8z" fill="#e0bb8c"/></svg>';
 const nm = ex => ex.n + (ex.kit === 'kb' ? '&nbsp;' + KB_ICON : '');
-// шаг веса: гири идут по 4 кг, остальное — 1,25
-const stepOf = ex => ex.kit === 'kb' ? 4 : 1.25;
+// шаг кнопок − и +: у гирь 4 кг, остальное — 5 кг; точный вес вписывают в поле
+const stepOf = ex => ex.kit === 'kb' ? 4 : 5;
 const $ = s => document.querySelector(s);
 const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const MON_G = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -524,7 +527,8 @@ function load() {
   if (!db || typeof db !== 'object') db = {};
   // у тех, кто обновился, своих списков для турника и гири ещё нет — дописываем
   db.prog = { ...JSON.parse(JSON.stringify(DEFAULT_PROG)), ...(db.prog || {}) };
-  db.extra = db.extra || (PREVIEW ? { C: true, D: true } : {});
+  // Новый человек видит все тренировки сразу; у кого уже есть записи — как было, включает сам
+  if (!db.extraSet) { db.extra = PREVIEW || !(db.sessions || []).length && !db.active ? { C: true, D: true } : db.extra || {}; db.extraSet = 1; }
   db.sessions = db.sessions || [];
   db.rest = db.rest || 90;
   db.next = db.next || 'A';
@@ -674,30 +678,70 @@ function animate(sh, ex, el) {
 }
 
 // ---------- звук ----------
-let actx = null;
+// iPhone усыпляет звук страницы, когда гаснет экран или открыто другое приложение, и не всегда будит его сам.
+// Поэтому: каждое касание проверяет звук и при сбое создаёт его заново, а сигнал ставится в очередь заранее, в начале отдыха.
+let actx = null, actxAt = 0, seen = [0, 0], cue = null, owed = 0;
+function newAudio() {
+  dropCue();
+  try { if (actx) actx.close().catch(() => {}); } catch (e) {}
+  // «transient» — короткий сигнал поверх чужой музыки, музыка не останавливается
+  try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch (e) {}
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  actxAt = performance.now(); seen = [actxAt, 0];
+}
+// звук жив: часы звука идут. iPhone может писать «running», а часы стоят
+function audioAlive() {
+  if (!actx || actx.state !== 'running') return false;
+  const n = performance.now();
+  if (actx.currentTime > seen[1]) { seen = [n, actx.currentTime]; return true; }
+  return n - seen[0] < 700;
+}
 function unlockAudio() {
   try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    if (!audioAlive()) { if (!actx || performance.now() - actxAt > 1500) newAudio(); if (actx.state !== 'running') actx.resume().catch(() => {}); }
+    if (owed) { if (db.restEnd && Date.now() - owed < 6e5) playNow(); owed = 0; }
+    syncCue();
   } catch (e) {}
 }
 document.addEventListener('touchend', unlockAudio, { passive: true });
 document.addEventListener('click', unlockAudio);
-function beep() {
-  if (!actx) return;
-  try {
-    const t = actx.currentTime;
-    for (let i = 0; i < 3; i++) {
+// два раза по три громких «пи», начиная с момента t (по часам звука); возвращает, что отключить при отмене
+function tones(t) {
+  const out = actx.createDynamicsCompressor(), L = [];
+  out.connect(actx.destination);
+  for (let i = 0; i < 6; i++) {
+    const at = t + i * 0.2 + (i > 2 ? 0.35 : 0), hz = i % 3 === 2 ? 1760 : 1320;
+    for (const [type, k, v] of [['square', 1, 0.45], ['sine', 2, 0.35]]) {
       const o = actx.createOscillator(), g = actx.createGain();
-      o.frequency.value = i === 2 ? 1320 : 880;
-      g.gain.setValueAtTime(0.0001, t + i * 0.28);
-      g.gain.exponentialRampToValueAtTime(0.5, t + i * 0.28 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.28 + 0.22);
-      o.connect(g); g.connect(actx.destination);
-      o.start(t + i * 0.28); o.stop(t + i * 0.28 + 0.25);
+      o.type = type; o.frequency.value = hz * k;
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.01); g.gain.setValueAtTime(v, at + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+      o.connect(g); g.connect(out); o.start(at); o.stop(at + 0.18); L.push(o);
     }
-  } catch (e) {}
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+  return L;
+}
+function playNow() { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); tones(actx.currentTime + 0.03); }
+function dropCue() { if (cue) { for (const o of cue.L) { try { o.stop(); o.disconnect(); } catch (e) {} } cue = null; } }
+// сигнал стоит в очереди ровно на конец отдыха; сдвинулся отдых или часы звука — ставим заново
+function syncCue() {
+  const left = db.active && db.restEnd && !db.restBeeped ? (db.restEnd - Date.now()) / 1000 : 0;
+  if (left <= 0) { if (!db.restEnd) dropCue(); return; }
+  if (!audioAlive()) return;
+  const at = actx.currentTime + left;
+  if (cue && cue.ctx === actx && Math.abs(cue.at - at) < 0.25) { cue.end = db.restEnd; return; }
+  dropCue();
+  // почти неслышный тон до сигнала: с ним iPhone не усыпляет звук посреди отдыха
+  const o = actx.createOscillator(), g = actx.createGain(); g.gain.value = 0.0001; o.frequency.value = 30; o.connect(g); g.connect(actx.destination); o.start(); o.stop(at + 3);
+  cue = { ctx: actx, at, end: db.restEnd, L: [o, ...tones(at)] };
+}
+// конец отдыха: очередь сработала — хорошо, нет — играем сейчас, а если звук спит, то при первой возможности
+function beep() {
+  if (audioAlive() && cue && cue.ctx === actx && cue.end === db.restEnd && Date.now() - cue.end < 5000 && actx.currentTime >= cue.at - 0.3) { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); return; }
+  dropCue();
+  if (audioAlive()) return playNow();
+  owed = Date.now();
+  const c = actx;
+  if (c) c.resume().then(() => { if (owed && c === actx && c.state === 'running') { owed = 0; playNow(); } }).catch(() => {});
 }
 
 // экран не гаснет во время тренировки (если телефон умеет)
@@ -705,7 +749,7 @@ let wake = null;
 async function keepAwake() {
   try { if (db.active && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); tick(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); if (actx && actx.state !== 'running') actx.resume().catch(() => {}); tick(); } });
 
 // ---------- тренировка ----------
 function startWorkout(type) {
@@ -726,10 +770,11 @@ function startRest(sec) {
   db.restDur = sec || db.rest;
   db.restEnd = Date.now() + db.restDur * 1000;
   db.restBeeped = false;
+  owed = 0;
   save();
   renderDock();
 }
-function stopRest() { db.restEnd = null; save(); renderDock(); }
+function stopRest() { db.restEnd = null; owed = 0; save(); renderDock(); }
 
 async function finishWorkout() {
   const a = db.active;
@@ -898,6 +943,7 @@ async function restMenu() {
 // раз в четверть секунды: часы тренировки и таймер отдыха
 function tick() {
   const a = db.active;
+  try { syncCue(); } catch (e) {}
   if (!a) return;
   const c = document.getElementById('clock');
   if (c) c.textContent = fmtClock((Date.now() - a.start) / 1000);
@@ -910,7 +956,7 @@ function tick() {
       $('#rlbl').textContent = 'Пора! Следующий подход';
       rest.classList.add('end');
       $('#rbar').style.width = '100%';
-      if (!db.restBeeped) { db.restBeeped = true; save(); if (left > -5) beep(); }
+      if (!db.restBeeped) { db.restBeeped = true; save(); if (left > -600) beep(); }
     } else {
       rtm.textContent = fmtClock(Math.ceil(left));
       $('#rlbl').textContent = 'Отдых';
@@ -1084,13 +1130,13 @@ function monthStep(d) { const t = new Date(calM.y, calM.m + d, 1); calM = { y: t
 
 // ---------- свайп между экранами ----------
 // Порядок: первая тренировка → вторая → «История». Во время тренировки: тренировка → «История».
-// По календарю свайп листает месяцы.
+// По календарю и по фото свайп листает месяцы.
 {
   let x0 = null, y0 = 0, dx = 0, t0 = 0, horiz = null, cal = false, swiped = 0, off = () => {};
   const pages = () => db.active ? ['w', 'h'] : [...shown(), 'h'];
   const cur = () => tab === 'h' ? pages().length - 1 : db.active ? 0 : pages().indexOf(curType());
-  const can = () => cal || !!pages()[cur() + (dx < 0 ? 1 : -1)];
-  const parts = () => [...document.querySelectorAll(cal ? '.cal .grid7' : '#main > *')];
+  const can = () => cal === 'p' ? canPhoto(dx < 0 ? 1 : -1) : cal || !!pages()[cur() + (dx < 0 ? 1 : -1)];
+  const parts = () => [...document.querySelectorAll(cal === 'p' ? '.ppair' : cal ? '.cal .grid7' : '#main > *')];
   const move = (x, anim, op = 1) => parts().forEach(el => { el.style.transition = anim ? 'transform .22s ease-out, opacity .22s' : 'none'; el.style.transform = x ? `translateX(${x}px)` : ''; el.style.opacity = op === 1 ? '' : op; });
   const onMove = e => {
     if (x0 === null) return;
@@ -1111,7 +1157,8 @@ function monthStep(d) { const t = new Date(calM.y, calM.m + d, 1); calM = { y: t
     const fast = Math.abs(dx) > 30 && Date.now() - t0 < 250;
     if (!ok || !can() || !(Math.abs(dx) > 70 || fast)) return move(0, true);
     const step = dx < 0 ? 1 : -1;
-    if (cal) monthStep(step);
+    if (cal === 'p') photoStep(step);
+    else if (cal) monthStep(step);
     else {
       const p = pages()[cur() + step], was = tab;
       if (p === 'h') tab = 'h'; else { tab = 'w'; if (p !== 'w') choose = p; }
@@ -1125,7 +1172,7 @@ function monthStep(d) { const t = new Date(calM.y, calM.m + d, 1); calM = { y: t
     off(); x0 = null;
     const t = e.target;
     if (e.touches.length !== 1 || stack.length || !t.closest || t.closest('nav, .dlg, .grip, .restfix, #pdfview, .sheet, input')) return;
-    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); horiz = null; cal = !!t.closest('.cal');
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); horiz = null; cal = t.closest('.pcal') ? 'p' : !!t.closest('.cal');
     // Слушаем элемент под пальцем: если экран перерисуется посреди свайпа, событие не потеряется
     t.addEventListener('touchmove', onMove, { passive: false }); t.addEventListener('touchend', onEnd); t.addEventListener('touchcancel', onCancel);
     off = () => { t.removeEventListener('touchmove', onMove); t.removeEventListener('touchend', onEnd); t.removeEventListener('touchcancel', onCancel); };
@@ -1221,25 +1268,24 @@ let pickFor = null;
 picker.onchange = () => { const f = picker.files[0]; picker.value = ''; if (f && pickFor) putPhoto(f, pickFor.month, pickFor.slot); };
 function pickPhoto(month, slot) { pickFor = { month, slot }; picker.click(); }
 
-// фото прогресса — в самом низу «Истории»: по месяцам, «До» и «После»
+// фото прогресса — в самом низу «Истории»: один месяц, «До» и «После», стрелки и свайп листают месяцы
+let phM = null;
+const canPhoto = d => d < 0 || phM < curMonth();
+function photoStep(d) { if (!canPhoto(d)) return; const [y, m] = phM.split('-'); phM = dkey(new Date(+y, +m - 1 + d, 1, 12)).slice(0, 7); render(); }
 function photosHtml() {
-  const m = slotsByMonth();
-  const months = [...new Set([curMonth(), ...Object.keys(m)])].sort().reverse();
-  let html = `<h3 id="photos">Фото прогресса</h3><div class="pmonths">`;
-  for (const k of months) {
-    const [y, mo] = k.split('-');
-    const o = m[k] || {};
-    const cell = slot => {
-      const p = o[slot];
-      const lbl = slot === 'before' ? 'До' : 'После';
-      return p ? `<button class="pslot" data-id="${p.id}"><img src="${purl(p)}" alt=""><span>${lbl}</span></button>`
-        : `<button class="pslot empty" data-m="${k}" data-s="${slot}"><b>＋</b><span>${lbl}</span></button>`;
-    };
-    html += `<div class="pmon"><div class="pml">${MONTHS[+mo - 1]} ${y}</div><div class="ppair">${cell('before')}${cell('after')}</div></div>`;
-  }
-  return html + `</div>`;
+  phM = phM || curMonth();
+  const [y, mo] = phM.split('-'), o = slotsByMonth()[phM] || {};
+  const cell = slot => {
+    const p = o[slot];
+    const lbl = slot === 'before' ? 'До' : 'После';
+    return p ? `<button class="pslot" data-id="${p.id}"><img src="${purl(p)}" alt=""><span>${lbl}</span></button>`
+      : `<button class="pslot empty" data-m="${phM}" data-s="${slot}"><b>＋</b><span>${lbl}</span></button>`;
+  };
+  return `<h3 id="photos">Фото прогресса</h3><div class="pcal"><div class="calh"><button id="phl" aria-label="Прошлый месяц">‹</button><b>${MONTHS[+mo - 1]} ${y}</b><button id="phr" aria-label="Следующий месяц" ${canPhoto(1) ? '' : 'disabled'}>›</button></div><div class="ppair">${cell('before')}${cell('after')}</div></div>`;
 }
 function bindPhotos() {
+  $('#phl').onclick = () => photoStep(-1);
+  $('#phr').onclick = () => photoStep(1);
   document.querySelectorAll('.pslot').forEach(b => b.onclick = () => {
     if (b.dataset.id) viewPhoto(+b.dataset.id);
     else pickPhoto(b.dataset.m, b.dataset.s);
@@ -1271,6 +1317,8 @@ function viewPhoto(id) {
 function openSettings() {
   openSheet('Настройки', sh => {
     sh.bd.innerHTML = `<h3>Отдых между подходами</h3><div class="chips">${[45, 60, 90, 120, 150, 180].map(s => `<button data-s="${s}" class="${db.rest === s ? 'on' : ''}">${fmtClock(s)}</button>`).join('')}</div>
+      <div class="act" style="margin-top:12px"><button id="snd">Проверить сигнал</button></div>
+      <p class="note" style="margin-top:10px">Сигнал звучит поверх музыки, пока приложение открыто на экране. В беззвучном режиме iPhone его не слышно.</p>
       <h3>Ещё тренировки</h3><div class="sws">${['C', 'D'].map(t => `<button class="sw ${db.extra[t] ? 'on' : ''}" data-x="${t}" role="switch" aria-checked="${!!db.extra[t]}"><span>${TYPE_NAME[t]}${t === 'D' ? '&nbsp;' + KB_ICON : ''}</span><i></i></button>`).join('')}</div>
       <p class="note">Включённая тренировка появится на главном экране. Сами упражнения можно добавить в любую тренировку и без этого.</p>
       <h3>Копия данных</h3><p class="note">Всё хранится только в этой иконке на телефоне. Время от времени сохраняй копию в «Файлы».</p>
@@ -1279,6 +1327,7 @@ function openSettings() {
       <div class="ver">Версия ${VERSION}</div>`;
     sh.bd.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { db.rest = +b.dataset.s; save(); sh.refresh(); });
     sh.bd.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const t = b.dataset.x; db.extra[t] = !db.extra[t]; if (!db.extra[t] && choose === t) choose = null; save(); sh.refresh(); });
+    sh.bd.querySelector('#snd').onclick = () => { try { unlockAudio(); playNow(); } catch (e) { toast('Звук не включился'); } };
     sh.bd.querySelector('#bk').onclick = backup;
     sh.bd.querySelector('#rsb').onclick = () => sh.bd.querySelector('#rsf').click();
     sh.bd.querySelector('#rsf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
