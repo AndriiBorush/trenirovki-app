@@ -49,13 +49,13 @@ const FIG = (() => {
     return { P, hip, sh, el, ha, el2, ha2, kn, an, kn2, an2, torso, up };
   }
   function front(P) {
-    const s = P.s || {}, at = p => [100 + (p[0] - CX) / KF, FLOOR + (p[1] - 1232) / KF], sh = at(FS);
+    const s = P.s || {}, at = p => [100 + (p[0] - CX) / KF, FLOOR + (P.dy || 0) + (p[1] - 1232) / KF], sh = at(FS);
     const el = go(sh, P.ua, len(FS, FE) / KF * (s.ua ?? 1)), ha = go(el, P.fa, len(FE, FG) / KF * (s.fa ?? 1)), m = p => [200 - p[0], p[1]];
     return { P, at, sh, el, ha, elL: m(el), haL: m(ha), m };
   }
   // часть с осью A→B кладётся на сустав P под углом a; длина умножается на s, толщина та же
-  const limb = (A, B, k, P, a, s = 1) => { const l = len(A, B), ux = (B[0] - A[0]) / l, uy = (B[1] - A[1]) / l, w = dir(a);
-    return p => { const X = p[0] - A[0], Y = p[1] - A[1], q = (X * ux + Y * uy) * s / k, t = (Y * ux - X * uy) / k; return [P[0] + q * w[0] - t * w[1], P[1] + q * w[1] + t * w[0]]; }; };
+  const limb = (A, B, k, P, a, s = 1, flip) => { const l = len(A, B), ux = (B[0] - A[0]) / l, uy = (B[1] - A[1]) / l, w = dir(a);
+    return p => { const X = p[0] - A[0], Y = p[1] - A[1], q = (X * ux + Y * uy) * s / k, t = (Y * ux - X * uy) / k * (flip ? -1 : 1); return [P[0] + q * w[0] - t * w[1], P[1] + q * w[1] + t * w[0]]; }; };
 
   // Плечо и рука одним куском: у ключицы и лопатки мышца держится за тело, к локтю целиком идёт за рукой.
   // S — сустав, a0 — угол руки на рисунке, base — поворот тела, a — видимый угол руки, s — видимая длина, O — линия крепления, B — радиус «шара» плеча
@@ -77,7 +77,7 @@ const FIG = (() => {
   function parts(ex, P) {
     if (ex.v === 'front') {
       const J = front(P), s = P.s || {}, a0 = angOf(FS, FE), out = [['fbody', J.at, 1]];
-      const U = shoulder(FRONT, J.sh, 0, P.ua - a0, s.ua ?? 1, ss((s.ua ?? 1) / 0.85)), F = P.up ? limb(EL, GR, K * len(EL, GR) / K / (len(FE, FG) / KF), J.el, P.fa) : limb(FE, FG, KF, J.el, P.fa, s.fa ?? 1);
+      const U = shoulder(FRONT, J.sh, 0, P.ua - a0, s.ua ?? 1, ss((s.ua ?? 1) / 0.85)), F = P.up ? limb(EL, GR, K * len(EL, GR) / K / (len(FE, FG) / KF), J.el, P.fa, P.up === 2 ? s.fa ?? 1 : 1, P.flip) : limb(FE, FG, KF, J.el, P.fa, s.fa ?? 1);
       for (const m of [p => p, J.m]) out.push(['farm', p => m(U(p)), 1], [P.up ? 'fore' : 'ffore', p => m(F(p)), 1]);
       return [out, J];
     }
@@ -97,11 +97,14 @@ const FIG = (() => {
   const AREA = {
     chest: { torso: [[561, 418], [580, 440], [606, 462], [634, 484], [652, 462], [650, 430], [636, 388], [614, 348], [590, 322], [570, 345], [556, 385]], fbody: [[432, 238], [470, 234], [512, 240], [545, 292], [528, 322], [500, 345], [460, 342], [434, 318]] },
     abs: { torso: [[616, 484], [650, 492], [652, 600], [650, 680], [640, 750], [628, 760], [618, 690], [600, 640], [606, 560]] },
-    lats: { torso: [[456, 470], [500, 456], [540, 424], [562, 424], [556, 490], [540, 560], [520, 620], [502, 656], [490, 640], [468, 560], [448, 490]] },
+    lats: { torso: [[456, 470], [500, 456], [540, 424], [562, 424], [556, 490], [540, 560], [520, 620], [502, 656], [490, 640], [468, 560], [448, 490]], fbody: [[516, 338], [548, 318], [548, 400], [538, 500], [520, 505], [512, 420]] },
     back: { torso: [[496, 235], [480, 285], [450, 312], [434, 350], [428, 420], [440, 480], [462, 466], [500, 442], [530, 414], [490, 395], [470, 360], [478, 325], [524, 304], [520, 270]], fbody: [[463, 180], [500, 208], [536, 222], [505, 226], [462, 222]] },
     delts: { arm: [[466, 290], [606, 296], [634, 326], [646, 346], [600, 377], [560, 391], [515, 396], [480, 385]], farm: [[500, 200], [585, 225], [612, 285], [600, 322], [577, 340], [560, 318], [545, 298], [526, 268], [500, 232]] },
-    biceps: { arm: [[620, 322], [680, 318], [742, 330], [750, 366], [716, 372], [690, 366], [640, 372], [606, 376], [634, 346]] },
+    biceps: { arm: [[620, 322], [680, 318], [742, 330], [750, 366], [716, 372], [690, 366], [640, 372], [606, 376], [634, 346]], farm: [[556, 318], [600, 322], [618, 370], [612, 425], [585, 425], [562, 380]] },
     triceps: { arm: [[560, 400], [610, 384], [650, 392], [690, 366], [738, 392], [752, 420], [640, 436], [575, 424]] },
+    glutes: { leg: [[455, 715], [500, 700], [535, 735], [532, 800], [515, 850], [480, 865], [452, 820], [446, 760]], torso: [[448, 700], [480, 680], [520, 700], [520, 780], [500, 860], [470, 850], [446, 780]] },
+    hams: { leg: [[480, 875], [512, 855], [524, 930], [524, 1060], [512, 1110], [486, 1090], [474, 980]] },
+    quads: { leg: [[566, 760], [600, 740], [636, 800], [634, 920], [612, 1010], [590, 1050], [568, 1000], [560, 880]] },
     forearm: { fore: [[730, 330], [800, 320], [955, 332], [962, 382], [860, 430], [735, 428]] },
   };
 
@@ -127,11 +130,67 @@ const FIG = (() => {
     { id: 'skull', n: 'Французский жим лёжа', m: 'Трицепс', cue: 'Плечи неподвижны, гриф ко лбу', sets: 3, reps: '10–12', rest: 75, v: 'side', hl: 'triceps' },
     { id: 'ohp', n: 'Жим штанги стоя', m: 'Плечи', cue: 'Пресс напряжён, гриф вверх над головой', sets: 3, reps: '6–10', rest: 120, v: 'side', hl: 'delts' },
     { id: 'rgpulldown', n: 'Тяга блока обратным хватом', m: 'Спина и бицепс', cue: 'Хват уже плеч, ладони к себе', sets: 3, reps: '8–12', rest: 90, v: 'side', hl: 'lats' },
+    // kit: bar — турник и брусья, kb — гиря (у названия стоит значок)
+    { id: 'puwide', kit: 'bar', n: 'Подтягивания широким хватом', m: 'Спина', cue: 'Кисти заметно шире плеч, ладони от себя. Локти веди вниз и в стороны', sets: 3, v: 'front' },
+    { id: 'pumid', kit: 'bar', n: 'Подтягивания средним хватом', m: 'Спина', cue: 'Кисти чуть шире плеч, ладони от себя. Тянись грудью к перекладине', sets: 3, v: 'front' },
+    { id: 'puclose', kit: 'bar', n: 'Подтягивания узким хватом', m: 'Спина и бицепс', cue: 'Кисти рядом, ладони от себя. Локти веди вниз перед собой', sets: 3, v: 'front' },
+    { id: 'purev', kit: 'bar', n: 'Подтягивания обратным хватом', m: 'Спина и бицепс', cue: 'Кисти на ширине плеч, ладони к себе. Локти ближе к телу', sets: 3, v: 'front' },
+    { id: 'purevclose', kit: 'bar', n: 'Подтягивания узким обратным хватом', m: 'Бицепс и спина', cue: 'Кисти рядом, ладони к себе. Опускайся медленно, до прямых рук', sets: 3, v: 'front' },
+    { id: 'dipchest', kit: 'bar', n: 'Брусья с наклоном', m: 'Грудь', cue: 'Наклони тело вперёд, локти чуть в стороны. Опускайся до прямого угла в локтях', sets: 3, v: 'side' },
+    { id: 'diptri', kit: 'bar', n: 'Брусья прямо', m: 'Трицепс', cue: 'Тело прямо, локти вдоль тела. Не проваливайся ниже прямого угла в локтях', sets: 3, v: 'side' },
+    { id: 'hangraise', kit: 'bar', n: 'Подъём ног в висе', m: 'Пресс', cue: 'Поднимай без раскачки, опускай медленно. Тяжело — сгибай колени', sets: 3, v: 'side' },
+    { id: 'kbswing', kit: 'kb', n: 'Махи гирей', m: 'Ягодицы и спина', cue: 'Таз назад, спина прямая. Гирю выталкивают бёдра, руки только держат', sets: 3, v: 'side' },
+    { id: 'kbsnatch', kit: 'kb', n: 'Рывок гири', m: 'Всё тело', cue: 'Одним движением снизу наверх, гиря идёт близко к телу. Потом другая рука', sets: 3, v: 'side' },
+    { id: 'kbpress', kit: 'kb', n: 'Жим гири стоя', m: 'Плечи', cue: 'Гиря лежит на предплечье, пресс напряжён. Потом другая рука', sets: 3, v: 'side' },
+    { id: 'kbrow', kit: 'kb', n: 'Тяга гири одной рукой', m: 'Спина', cue: 'Колено и рука на скамье, локоть вдоль тела', sets: 3, v: 'side' },
+    { id: 'kbsquat', kit: 'kb', n: 'Приседания с гирей', m: 'Ноги', cue: 'Гиря у груди, спина прямая, пятки на полу', sets: 3, v: 'side' },
+    { id: 'kbfloor', kit: 'kb', n: 'Жим гири лёжа на полу', m: 'Грудь', cue: 'Колени согнуты. Опускай, пока локоть не коснётся пола', sets: 3, v: 'side' },
+    { id: 'kbcurl', kit: 'kb', n: 'Подъём гири на бицепс', m: 'Бицепс', cue: 'Держи гирю двумя руками, локти на месте', sets: 3, v: 'side' },
+    { id: 'kbohext', kit: 'kb', n: 'Разгибание гири из-за головы', m: 'Трицепс', cue: 'Держи гирю двумя руками, локти смотрят вверх', sets: 3, v: 'side' },
   ];
   const lie = { t: 180, th: 7, sh: 96.5, hd: -13 }, stand = { t: -90, th: 92, sh: 99, th2: 82, sh2: 93 }, sit = { th: 3, sh: 96.5 };
   // A — начало, B — конец, M — середина, если движение не по прямой. under/over — снаряды под фигурой и над ней.
   // sc, ox, oy — крупнее и сдвиг; pic — кадр для картинки в списке
+  // Кисть стоит на месте, локоть находится сам (в объёме): от плеча S до кисти H, z — насколько кисть ближе к зрителю,
+  // pole — куда смотрит локоть [вправо, вниз, к зрителю], a и b — длины плеча и предплечья
+  function reach(S, H, z, a, b, pole) {
+    const D = [H[0] - S[0], H[1] - S[1], z], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], d0 = Math.sqrt(dot(D, D)), g = D.map(v => v / d0), d = Math.min(d0, (a + b) * 0.998);
+    const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x)), c = dot(pole, g), q = pole.map((v, i) => v - g[i] * c), m = Math.sqrt(dot(q, q));
+    const E = [S[0] + g[0] * x + q[0] / m * h, S[1] + g[1] * x + q[1] / m * h];
+    return { ua: angOf(S, E), fa: angOf(E, H), s: { ua: len(S, E) / a, fa: len(E, H) / b } };
+  }
+  // Подтягивание, вид спереди: w — полширины хвата, out — насколько локти в стороны; k=0 — вис, 1 — подбородок над перекладиной
+  const BAR = 24, UF = len(FS, FE) / KF, FF = len(FE, FG) / KF, S0 = [100 + (FS[0] - CX) / KF, FLOOR + (FS[1] - 1232) / KF];
+  const pull = (w, out, flip) => k => { const H = [100 + w, BAR], low = BAR + Math.sqrt((UF + FF) ** 2 * 0.98 - (H[0] - S0[0]) ** 2), y = mix(low, BAR + 8.5, k);
+    return { ...reach([S0[0], y], H, 14 * ss(k * 1.3), UF, FF, [out, 1, 0.25]), dy: y - S0[1], up: 2, flip }; };
+  const bar = J => { const [a, b] = [J.haL[0], J.ha[0]], g = 3.1; return [[32, a - g], [a + g, b - g], [b + g, 168]].map(([p, q]) => q > p ? ln([p, BAR], [q, BAR], '#262b36', 3.8) + ln([p, BAR - 0.3], [q, BAR - 0.3], C.w, 2.4) : '').join(''); };
+  const hang = (w, out, flip) => ({ P: pull(w, out, flip), sc: 1.32, ox: 0, oy: 47, pic: 0.5, under: () => '', over: bar });
+  // Брусья, вид сбоку: кисть на брусе, тело опускается и поднимается; t — наклон тела
+  const DIP = [100, 86], TR = len(HIP, SH) / K;
+  const dip = (t0, t1, out) => ({ P: k0 => { const k = 1 - k0, t = mix(t0, t1, k), S = [DIP[0] + mix(1, 5, k), mix(DIP[1] - (UA + FA) * 0.99, DIP[1] - 23, k)], h = go(S, t + 180, TR);
+      return { x: h[0], y: h[1], t, hd: (-90 - t) * 0.6, th: mix(88, 78, k), sh: 170, ft: 112, ...reach(S, DIP, 0, UA, FA, [-1, -0.1, out]) }; }, sc: 1.05, ox: 4, oy: 2, pic: 0.2,
+    under: () => [48, 160].map(x => ln([x, DIP[1]], [x, FLOOR], C.eq, 3.4) + ln([x - 9, FLOOR], [x + 9, FLOOR], C.eq, 3.4)).join(''),
+    over: () => [[34, DIP[0] - 4], [DIP[0] + 4, 174]].map(([p, q]) => ln([p, DIP[1]], [q, DIP[1]], '#262b36', 4) + ln([p, DIP[1] - 0.3], [q, DIP[1] - 0.3], C.w, 2.6)).join('') });
+  // Гиря: ручка в кисти p, шар по направлению a
+  const kbH = (p, a) => { const g = `translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(a - 90)})`, d = 'M-3.6 8.5C-6.6 3 -5.2 -1.4 -2.6 -1.4H2.6C5.2 -1.4 6.6 3 3.6 8.5'; return `<g transform="${g}"><path d="${d}" fill="none" stroke="#12151c" stroke-width="3.6"/><path d="${d}" fill="none" stroke="#8b94a5" stroke-width="2.5"/></g>`; };
+  const kbB = (p, a) => { const c = go(p, a, 13.2); return circ(c, 7.6, u('pl'), '#8b94a5', 0.8) + circ(c, 3.4, 'none', '#6d7688', 0.6); };
+  const KB = f => ({ under: J => kbH(J.ha, f(J.P)), over: J => kbB(J.ha, f(J.P)) }), KBF = KB(P => P.fa);
+  // стопа стоит на месте: таз считается от неё по углам ног
+  const plant = (ax, P) => { const h = go(go([ax, 143.6], P.sh + 180, SN), P.th + 180, TH); return { ...P, x: h[0], y: h[1] }; };
+  const planted = (ax, ...L) => k => { const q = Math.min(k * (L.length - 1), L.length - 1.0001), i = Math.floor(q); return plant(ax, lerpPose(L[i], L[i + 1], q - i)); };
+  const low = { t: -22, th: 74, sh: 107, ua: 112, fa: 116, hd: -14 }, tall = { t: -90, th: 91, sh: 97 };
   const POSE = {
+    puwide: hang(40, 2), pumid: hang(25, 1.1), puclose: hang(8, 0.95), purev: hang(16, 0.7, 1), purevclose: hang(7, 0.8, 1),
+    dipchest: dip(-80, -58, 0.7), diptri: dip(-90, -84, 0.15),
+    hangraise: { A: { x: 92, y: 100, t: -90, ua: -89, fa: -90, th: 91, sh: 96, ft: 30 }, B: { x: 92, y: 100, t: -96, ua: -83, fa: -88, th: -4, sh: 3, ft: -60, hd: 6 }, pic: 0.75, sc: 0.82, ox: -8, oy: -3,
+      under: J => ln([J.ha[0], -30], J.ha, C.eq, 3.4), over: J => circ(J.ha, 3, u('st'), '#2b303a', 0.7) },
+    kbswing: { P: planted(84, low, { ...tall, ua: -2, fa: -3 }), pic: 0.12, ...KBF },
+    kbsnatch: { P: planted(84, { ...low, ka: 116, ua2: 170, fa2: 160 }, { ...tall, t: -84, ua: 12, fa: -40, ka: -20, ua2: 110, fa2: 95 }, { ...tall, ua: -86, fa: -90, ka: -245, ua2: 98, fa2: 84 }), pic: 1, sc: 0.84, ...KB(P => P.ka) },
+    kbpress: { A: { ...stand, x: 92, y: 82.7, ua: 62, fa: -78, ua2: 98, fa2: 84 }, M: { ...stand, x: 92, y: 82.7, ua: -10, fa: -86, s: { ua: 0.8 }, ua2: 98, fa2: 84 }, B: { ...stand, x: 92, y: 82.7, ua: -84, fa: -90, ua2: 98, fa2: 84 }, pic: 0.15, sc: 0.84, ...KB(() => 118) },
+    kbsquat: { P: planted(88, { ...tall, ua: 74, fa: -62 }, { t: -66, th: 4, sh: 118, ua: 62, fa: -58, hd: -8 }), pic: 0.75, ...KB(() => 82) },
+    kbfloor: { A: { x: 112, y: 141, t: 180, hd: -8, th: -48, sh: 55, ua: 6, fa: -90, s: { ua: 0.7 }, ua2: 8, fa2: 12 }, B: { x: 112, y: 141, t: 180, hd: -8, th: -48, sh: 55, ua: -84, fa: -90, ua2: 8, fa2: 12 }, pic: 0.6, sc: 1.4, ox: -4, ...KB(() => 128) },
+    kbcurl: { A: { ...stand, x: 92, y: 82.7, ua: 90, fa: 82 }, B: { ...stand, x: 92, y: 82.7, ua: 84, fa: -52 }, pic: 0.5, ...KBF },
+    kbohext: { A: { ...sit, x: 92, y: 111, t: -90, ua: -97, fa: 118 }, B: { ...sit, x: 92, y: 111, t: -90, ua: -94, fa: 268 }, pic: 0.3, sc: 0.96, under: J => G.bench(58, 122, 120.6) + kbH(J.ha, J.P.fa), over: J => kbB(J.ha, J.P.fa) },
     bench: { A: { ...lie, x: 128, y: 109, ua: 28, fa: -91, fl: 0.6, s: { fa: 0.95 } }, B: { ...lie, x: 128, y: 109, ua: -84, fa: -91, fl: 0.6 }, pic: 0,
       sc: 1.28, ox: -19, under: J => G.bench(46, 142, 119.6) + G.plate(J.ha), over: J => G.knob(J.ha) },
     incline: { A: { x: 112, y: 108, t: -130, th: 9, sh: 96.5, ua: 76, fa: -90, fl: 0.6, s: { fa: 0.95 } }, B: { x: 112, y: 108, t: -130, th: 9, sh: 96.5, ua: -72, fa: -88, fl: 0.6 }, pic: 0,
@@ -161,10 +220,15 @@ const FIG = (() => {
     rgpulldown: { A: { ...sit, x: 88, y: 111, t: -97, ua: -70, fa: -80 }, B: { ...sit, x: 88, y: 111, t: -102, ua: 112, fa: -66 }, pic: 0.55,
       under: J => G.post(166) + ln([166, 7], [106, 7], C.eq, 4) + G.cable([104, 9], J.ha) + G.seat(66, 108, 120.6) + ln([166, 100], [114, 100], C.eq, 3), over: J => pad(98, 116, 96.5, 8) + ln([J.ha[0] - 5, J.ha[1]], [J.ha[0] + 5, J.ha[1]], C.w, 2.6) },
   };
+  POSE.kbrow = { ...POSE.dbrow, under: J => G.bench(26, 128, 119.5) + kbH(J.ha, 90), over: J => kbB(J.ha, 90) };
   for (const e of EX) Object.assign(e, POSE[e.id]);
 
   // какие мышцы работают: ! — основная (ярко), без знака — помогает (бледнее)
   const MUS = {
+    puwide: ['lats!', 'back', 'biceps'], pumid: ['lats!', 'back', 'biceps'], puclose: ['lats!', 'biceps'], purev: ['lats!', 'biceps!'], purevclose: ['biceps!', 'lats!'],
+    dipchest: ['chest!', 'triceps', 'delts'], diptri: ['triceps!', 'chest', 'delts'], hangraise: ['abs!'],
+    kbswing: ['glutes!', 'hams!', 'back'], kbsnatch: ['delts!', 'back!', 'glutes', 'hams'], kbpress: ['delts!', 'triceps'], kbrow: ['lats!', 'back!', 'biceps'],
+    kbsquat: ['quads!', 'glutes!', 'abs'], kbfloor: ['chest!', 'triceps', 'delts'], kbcurl: ['biceps!', 'forearm'], kbohext: ['triceps!'],
     bench: ['chest!', 'delts', 'triceps'], incline: ['chest!', 'delts', 'triceps'], pecdeck: ['chest!', 'delts'],
     dbpress: ['delts!', 'triceps'], lateral: ['delts!', 'back'], ohp: ['delts!', 'triceps'],
     pushdown: ['triceps!'], ohext: ['triceps!'], closegrip: ['triceps!', 'chest'], skull: ['triceps!'],
@@ -180,7 +244,7 @@ const FIG = (() => {
     for (const key of ['ua', 'fa']) P.s[key] = mix(a[key] ?? 1, b[key] ?? 1, k);
     return P;
   }
-  const pose = (ex, k) => ex.M ? (k < 0.5 ? lerpPose(ex.A, ex.M, k * 2) : lerpPose(ex.M, ex.B, k * 2 - 1)) : lerpPose(ex.A, ex.B, k);
+  const pose = (ex, k) => ex.P ? ex.P(k) : ex.M ? (k < 0.5 ? lerpPose(ex.A, ex.M, k * 2) : lerpPose(ex.M, ex.B, k * 2 - 1)) : lerpPose(ex.A, ex.B, k);
 
   // ---------- рисование ----------
   // Холст один на всё приложение: переезжает в открытое упражнение.

@@ -179,7 +179,7 @@ h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 .dk-k i{display:block;font-style:normal;font-size:14px;margin-top:10px;color:#8a909c}
 .dk i.up{color:#4cc38a;font-style:normal}
 .dk i.dn{color:#e5484d;font-style:normal}
-.dk-types{display:flex;gap:36px;margin-top:30px;font-size:18px;color:#c6cad3}
+.dk-types{display:flex;gap:10px 26px;flex-wrap:wrap;margin-top:18px;font-size:18px;color:#c6cad3}
 .dk-types i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
 .dk-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .dk-card{background:#12151c;border:1px solid #1f232d;border-radius:18px;overflow:hidden;padding-bottom:12px}
@@ -205,6 +205,36 @@ h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 .dk-g span{font-size:12px;color:#6b7280;text-align:center;line-height:24px;border-radius:50%}
 .dk-g span.A{background:#d6b48a;color:#14110c;font-weight:700}
 .dk-g span.B{background:#7aa2f7;color:#0b1020;font-weight:700}
+.dk-g span.C{background:#4cc38a;color:#06170f;font-weight:700}
+.dk-g span.D{background:#b48ad6;color:#160b20;font-weight:700}
+/* Первая страница: слева цифры, ритм и мышцы, справа большой календарь */
+.dk-one .dk-big{font-size:50px;margin:14px 0 20px;letter-spacing:-1.5px}
+.dk-one .dk-kpis{grid-template-columns:repeat(6,1fr);gap:10px}
+.dk-one .dk-k{padding:13px 14px;min-height:0;border-radius:18px}
+.dk-one .dk-k b{font-size:28px;white-space:nowrap;letter-spacing:-.6px}
+.dk-one .dk-k small{font-size:14px}
+.dk-one .dk-k span{font-size:13px;line-height:1.25}
+.dk-one .dk-k i{font-size:12px;margin-top:5px;line-height:1.25}
+.dk-cols{display:grid;grid-template-columns:380px 1fr;gap:40px;margin-top:24px}
+.dk-one .dk-sub{margin-bottom:9px;font-size:13px}
+.dk-one .dk-bar{grid-template-columns:76px 1fr 32px 40px;gap:9px;margin-bottom:6px;font-size:14px}
+.dk-one .dk-bar div{height:11px;border-radius:6px}
+.dk-one .dk-bar div i{border-radius:6px}
+.dk-one .dk-bar em{font-size:12.5px}
+.dk-one .dk-fact{font-size:14px;padding:7px 0}
+.dk-one .dk-cals{margin-top:0;gap:22px}
+.dk-one .dk-cal{max-width:none}
+.dk-one .dk-cal>div:first-child{font-size:17px;font-weight:650;margin-bottom:8px}
+.dk-one .n1 .dk-g{gap:6px 10px}
+.dk-one .n1 .dk-g span{font-size:20px;line-height:50px;width:50px;margin:0 auto}
+.dk-one .n1 .dk-g em,.dk-one .n2 .dk-g em,.dk-one .n3 .dk-g em{font-style:normal;text-align:center;font-size:12px;color:#6b7280}
+.dk-one .n2 .dk-g{gap:6px 3px}
+.dk-one .n2 .dk-g span{font-size:15px;line-height:34px;width:34px;margin:0 auto}
+.dk-one .n3{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}
+.dk-one .n3 .dk-g{gap:2px}
+.dk-one .n3 .dk-g span{font-size:13px;line-height:25px;width:25px;margin:0 auto}
+.dk-one .dk-mbars{height:340px}
+.dk-one .dk-mbars div{font-size:14px}.dk-one .dk-mbars b{font-size:17px}
 .dk-mbars{display:flex;align-items:flex-end;gap:8px;height:150px}
 .dk-mbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;color:#8a909c}
 .dk-mbars i{display:block;width:70%;background:#d6b48a;border-radius:6px 6px 2px 2px;min-height:2px}
@@ -370,6 +400,22 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 .grid7 .d{font-size:15px}
 .grid7 .d.A{background:linear-gradient(150deg,#f4d6ac,#cf9f69)}
 .grid7 .d.B{background:linear-gradient(150deg,#a3c0ff,#6a92f0)}
+.grid7 .d.C{background:linear-gradient(150deg,#86e0b4,#3fae7b);color:#06170f;font-weight:700}
+.grid7 .d.D{background:linear-gradient(150deg,#d3b4ee,#a37ac9);color:#160b20;font-weight:700}
+/* Три-четыре тренировки в переключателе — короткие имена */
+.seg.many button,.seg.many button.on{padding:0 2px}
+.seg.many button b{white-space:nowrap}
+/* Значок гири у названия */
+.kbi{display:inline-block;width:1.02em;height:1.02em;vertical-align:-.13em}
+.dk-card .kbi,.dk-ch .kbi,.dk-fact .kbi{display:inline-block;width:17px;height:17px;background:none;vertical-align:-3px}
+.pri .kbi path[fill="none"]{stroke:#191309}.pri .kbi path[fill="#e0bb8c"]{fill:#191309}
+/* Выключатели в настройках */
+.sws{border-radius:20px;background:rgba(24,27,36,.9);padding:0 16px;margin-bottom:12px}
+.sw{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:56px;font-size:16.5px;font-weight:600;text-align:left}
+.sw+.sw{border-top:1px solid var(--line)}
+.sw i{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:rgba(255,255,255,.14);transition:background-color .2s}
+.sw i::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+.sw.on i{background:var(--green)}.sw.on i::after{transform:translateX(20px)}
 .grid7 .d.today{box-shadow:inset 0 0 0 1.5px var(--gold)}
 .legend{flex-wrap:wrap;gap:6px 14px;font-size:13px}
 .cnt{padding-right:8px}.cnt b{font-size:22px;font-weight:700}
@@ -405,11 +451,13 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 const PREVIEW = false;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 15;
+const VERSION = 16;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
   B: ['pulldown', 'bbrow', 'dbrow', 'pullover', 'curl', 'hammer', 'legraise'],
+  C: ['pumid', 'puwide', 'puclose', 'purev', 'dipchest', 'diptri', 'hangraise'],
+  D: ['kbswing', 'kbpress', 'kbrow', 'kbsquat', 'kbfloor', 'kbcurl', 'kbohext'],
 };
 // Какие мышцы работают: главные и помогающие (простыми словами)
 const WORK = {
@@ -432,9 +480,39 @@ const WORK = {
   skull: ['Трицепс', ''],
   ohp: ['Плечи — передняя и средняя часть', 'трицепс, пресс'],
   rgpulldown: ['Спина — широчайшие', 'бицепс'],
+  puwide: ['Спина — широчайшие', 'верх спины, бицепс'],
+  pumid: ['Спина — широчайшие', 'верх спины, бицепс'],
+  puclose: ['Спина — широчайшие', 'бицепс'],
+  purev: ['Спина — широчайшие и бицепс', 'предплечья'],
+  purevclose: ['Бицепс и широчайшие', 'предплечья'],
+  dipchest: ['Грудь — низ', 'трицепс, передняя часть плеч'],
+  diptri: ['Трицепс', 'грудь, передняя часть плеч'],
+  hangraise: ['Пресс — низ', 'передняя часть бёдер'],
+  kbswing: ['Ягодицы и задняя часть бёдер', 'спина, пресс'],
+  kbsnatch: ['Плечи и верх спины', 'ягодицы, задняя часть бёдер'],
+  kbpress: ['Плечи — передняя и средняя часть', 'трицепс, пресс'],
+  kbrow: ['Спина — широчайшие и середина', 'бицепс'],
+  kbsquat: ['Передняя часть бёдер и ягодицы', 'пресс, спина'],
+  kbfloor: ['Грудь', 'трицепс, передняя часть плеч'],
+  kbcurl: ['Бицепс — передняя часть руки', 'предплечья'],
+  kbohext: ['Трицепс — длинная головка', ''],
 };
 const workHtml = id => { const w = WORK[id] || [EXM[id].m, '']; return `<div class="work"><div><i></i><span>Работает</span><b>${w[0]}</b></div>${w[1] ? `<div><i class="h"></i><span>Помогают</span><b>${w[1]}</b></div>` : ''}</div>`; };
-const TYPE_NAME = { A: 'Грудь, плечи, трицепс', B: 'Спина, бицепс' };
+const TYPE_NAME = { A: 'Грудь, плечи, трицепс', B: 'Спина, бицепс', C: 'Турник и брусья', D: 'Гиря' };
+// Короткие имена — когда в переключателе больше двух тренировок
+const TYPE_SHORT = { A: 'Грудь', B: 'Спина', C: 'Турник', D: 'Гиря' };
+const TYPE_COLOR = { A: '#d6b48a', B: '#7aa2f7', C: '#4cc38a', D: '#b48ad6' };
+const TYPES = ['A', 'B', 'C', 'D'];
+// Какие тренировки показывать: две основные всегда, турник и гиря включаются в настройках
+const shown = () => TYPES.filter(t => t < 'C' || (db.extra && db.extra[t]));
+const curType = () => shown().includes(choose) ? choose : db.next;
+// Что показать в подписях календаря: включённые и те, что уже есть в истории
+const usedTypes = L => TYPES.filter(t => shown().includes(t) || L.some(s => s.type === t));
+// Значок гири; цвета и размер прописаны явно, чтобы он попадал и в отчёт
+const KB_ICON = '<svg class="kbi" viewBox="0 0 24 24" width="17" height="17"><path d="M7.6 10.2 6.7 5.6C6.4 3.9 7.4 2.6 9 2.6h6c1.6 0 2.6 1.3 2.3 3l-.9 4.6" fill="none" stroke="#e0bb8c" stroke-width="2.6" stroke-linecap="round"/><path d="M12 7.8a7.2 7.2 0 0 0-5.3 12.1c.5.6 1.2.9 2 .9h6.6c.8 0 1.5-.3 2-.9A7.2 7.2 0 0 0 12 7.8z" fill="#e0bb8c"/></svg>';
+const nm = ex => ex.n + (ex.kit === 'kb' ? '&nbsp;' + KB_ICON : '');
+// шаг веса: гири идут по 4 кг, остальное — 1,25
+const stepOf = ex => ex.kit === 'kb' ? 4 : 1.25;
 const $ = s => document.querySelector(s);
 const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const MON_G = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -444,7 +522,9 @@ let db;
 function load() {
   try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
   if (!db || typeof db !== 'object') db = {};
-  db.prog = db.prog || JSON.parse(JSON.stringify(DEFAULT_PROG));
+  // у тех, кто обновился, своих списков для турника и гири ещё нет — дописываем
+  db.prog = { ...JSON.parse(JSON.stringify(DEFAULT_PROG)), ...(db.prog || {}) };
+  db.extra = db.extra || (PREVIEW ? { C: true, D: true } : {});
   db.sessions = db.sessions || [];
   db.rest = db.rest || 90;
   db.next = db.next || 'A';
@@ -668,7 +748,9 @@ async function finishWorkout() {
   if (v !== 'ok') return;
   const s = { id: a.id, type: a.type, start: a.start, end: Date.now(), items: a.items.map(it => ({ id: it.id, skip: it.skip || !doneSets(it).length, sets: doneSets(it).map(x => ({ w: x.w, r: x.r, done: true })) })) };
   db.sessions.push(s);
-  db.next = a.type === 'A' ? 'B' : 'A';
+  // турник и гиря очередь основных двух не сбивают
+  if (a.type < 'C') db.next = a.type === 'A' ? 'B' : 'A';
+  choose = null;
   db.active = null;
   db.restEnd = null;
   save();
@@ -710,7 +792,7 @@ function renderWorkout() {
       a.items.map((it, i) => {
         const ex = EXM[it.id];
         const all = doneSets(it).length && doneSets(it).length === it.sets.length;
-        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${itemSub(it)}</div>${it.skip ? '' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
+        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div><div class="sb">${itemSub(it)}</div>${it.skip ? '' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
       }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
     main.querySelectorAll('[data-skip]').forEach(b => b.onclick = e => {
       e.stopPropagation();
@@ -724,17 +806,17 @@ function renderWorkout() {
   $('#ttl').textContent = '';
   $('#hr').innerHTML = `<button class="iconbtn" id="gear">${ICON.gear}</button>`;
   $('#gear').onclick = openSettings;
-  const type = choose || db.next;
+  const type = curType(), T = shown();
   let html = '';
-  $('#sg').innerHTML = `<div class="seg">${['A', 'B'].map(t => `<button data-t="${t}" class="${t === type ? 'on' : ''}"><b>${TYPE_NAME[t]}</b></button>`).join('')}</div>`;
+  $('#sg').innerHTML = `<div class="seg${T.length > 2 ? ' many' : ''}">${T.map(t => `<button data-t="${t}" class="${t === type ? 'on' : ''}"><b>${T.length > 2 ? TYPE_SHORT[t] : TYPE_NAME[t]}</b></button>`).join('')}</div>`;
   const cnt = db.prog[type].length;
-  html += `<p class="what">${db.next === type ? '<b>Следующая</b> · ' : ''}${cnt} ${plural(cnt, 'упражнение', 'упражнения', 'упражнений')}</p>`;
+  html += `<p class="what">${T.length > 2 ? TYPE_NAME[type] + ' · ' : ''}${db.next === type ? '<b>Следующая</b> · ' : ''}${cnt} ${plural(cnt, 'упражнение', 'упражнения', 'упражнений')}</p>`;
   html += `<div class="list" id="list">` + db.prog[type].map((id, i) => {
     const ex = EXM[id];
     const l = lastFor(id);
     const n = l ? doneSets(l.it).length : ex.sets;
     const sub = n + ' ' + plural(n, 'подход', 'подхода', 'подходов');
-    return `<div class="row" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${ex.n}</div><div class="sb">${sub}</div></div><div class="grip">${ICON.grip}</div></div>`;
+    return `<div class="row" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div><div class="sb">${sub}</div></div><div class="grip">${ICON.grip}</div></div>`;
   }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
   main.innerHTML = html;
   document.querySelectorAll('#sg button').forEach(b => b.onclick = () => { choose = b.dataset.t; render(); });
@@ -804,7 +886,7 @@ function renderDock() {
   go.classList.toggle('fin', !!a);
   go.setAttribute('aria-label', a ? 'Завершить тренировку' : 'Начать тренировку');
   go.innerHTML = a ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Завершить' : '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>Начать';
-  go.onclick = a ? finishWorkout : () => { const t = choose || db.next; tab = 'w'; startWorkout(t); window.scrollTo(0, 0); };
+  go.onclick = a ? finishWorkout : () => { const t = curType(); tab = 'w'; startWorkout(t); window.scrollTo(0, 0); };
   tick();
 }
 async function restMenu() {
@@ -848,7 +930,7 @@ function openExercise(i) {
     if (!sh.built) {
       sh.built = true;
       const l = lastFor(it.id);
-      sh.bd.innerHTML = `<div class="fig"></div><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
+      sh.bd.innerHTML = `<div class="fig"></div><div class="exname">${nm(ex)}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
         (l ? `<div class="last">Прошлый раз, ${dshort(l.s.start)}: <b>${setsTxt(doneSets(l.it))}</b></div>` : '') +
         `<div class="sets" id="sets"></div><div class="lnk"><button id="addSet">＋ Подход</button><button id="delSet">− Подход</button></div><div class="act" id="act"></div>`;
       animate(sh, ex, sh.bd.querySelector('.fig'));
@@ -864,7 +946,7 @@ function openExercise(i) {
       const s = it.sets[+row.dataset.j];
       row.querySelectorAll('.step button').forEach(b => b.onclick = () => {
         const f = b.dataset.f, d = +b.dataset.d;
-        if (f === 'w') s.w = Math.max(0, Math.round(((s.w || 0) + d * 1.25) * 100) / 100);
+        if (f === 'w') s.w = Math.max(0, Math.round(((s.w || 0) + d * stepOf(ex)) * 100) / 100);
         else s.r = Math.max(0, (s.r || 0) + d);
         save(); sh.refresh();
       });
@@ -888,7 +970,7 @@ function openExercise(i) {
     const act = sh.bd.querySelector('#act');
     const allDone = it.sets.every(x => x.done);
     const nextI = a.items.findIndex((x, k) => k > i && !x.skip && !x.sets.every(z => z.done));
-    act.innerHTML = (allDone && nextI >= 0 ? `<button class="pri" id="nx">Дальше: ${EXM[a.items[nextI].id].n}</button>` : '') +
+    act.innerHTML = (allDone && nextI >= 0 ? `<button class="pri" id="nx">Дальше: ${nm(EXM[a.items[nextI].id])}</button>` : '') +
       `<button id="sk">${it.skip ? 'Вернуть упражнение' : 'Пропустить упражнение'}</button>`;
     if (act.querySelector('#nx')) act.querySelector('#nx').onclick = () => { closeTop(); openExercise(nextI); };
     act.querySelector('#sk').onclick = () => { it.skip = !it.skip; save(); if (it.skip) closeTop(); else sh.refresh(); };
@@ -900,7 +982,7 @@ function openExerciseInfo(id, type) {
   const ex = EXM[id];
   openSheet('', sh => {
     const st = statsFor(id);
-    sh.bd.innerHTML = `<div class="fig"></div><div class="exname">${ex.n}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
+    sh.bd.innerHTML = `<div class="fig"></div><div class="exname">${nm(ex)}</div>${workHtml(ex.id)}<p class="cue">${ex.cue}</p>` +
       exHistoryHtml(st) + (type ? `<div class="act"><button class="warn" id="rm">Убрать из этой тренировки</button></div>` : '');
     animate(sh, ex, sh.bd.querySelector('.fig'));
     const rm = sh.bd.querySelector('#rm');
@@ -933,8 +1015,10 @@ function chartSvg(pts) {
 function pickExercise(type) {
   const inProg = db.active ? db.active.items.map(x => x.id) : db.prog[type];
   const rest = FIG.EX.filter(e => !inProg.includes(e.id));
+  const KIT_NAME = { gym: 'Зал', bar: 'Турник и брусья', kb: 'Гиря' }, first = { C: 'bar', D: 'kb' }[type] || 'gym';
+  const order = [first, ...['gym', 'bar', 'kb'].filter(k => k !== first)];
   openSheet('Добавить упражнение', sh => {
-    sh.bd.innerHTML = rest.length ? `<div class="list">` + rest.map(e => `<div class="row" data-id="${e.id}">${figPic(e, 'th')}<div class="tx"><div class="nm">${e.n}</div><div class="sb">${e.m}</div></div></div>`).join('') + `</div>` : `<div class="empty">Все упражнения уже в тренировке.</div>`;
+    sh.bd.innerHTML = rest.length ? order.map(k => [k, rest.filter(e => (e.kit || 'gym') === k)]).filter(g => g[1].length).map(([k, l]) => `<h3>${KIT_NAME[k]}</h3><div class="list">` + l.map(e => `<div class="row" data-id="${e.id}">${figPic(e, 'th')}<div class="tx"><div class="nm">${nm(e)}</div><div class="sb">${e.m}</div></div></div>`).join('') + `</div>`).join('') : `<div class="empty">Все упражнения уже в тренировке.</div>`;
     sh.bd.querySelectorAll('.row').forEach(r => r.onclick = () => {
       const id = r.dataset.id;
       if (db.active) {
@@ -950,7 +1034,7 @@ function pickExercise(type) {
 // ---------- история ----------
 function renderHistory() {
   $('#ttl').textContent = 'История';
-  $('#hr').innerHTML = `<button class="iconbtn pdfbtn" id="rep">PDF</button>`;
+  $('#hr').innerHTML = `<button class="iconbtn pdfbtn" id="rep">Отчёт</button>`;
   $('#rep').onclick = openReport;
   const S = db.sessions;
   const now = new Date();
@@ -972,9 +1056,9 @@ function renderHistory() {
     const ss = byDay[k];
     cells += `<button class="d ${ss ? ss[ss.length - 1].type : ''} ${k === today ? 'today' : ''}" data-k="${k}">${d}</button>`;
   }
-  html += `<div class="cal"><div class="calh"><button id="pm">‹</button><b>${MONTHS[calM.m]} ${calM.y}</b><button id="nm">›</button></div><div class="grid7">${cells}</div><div class="legend"><span><i style="background:var(--gold)"></i>${TYPE_NAME.A}</span><span><i style="background:var(--blue)"></i>${TYPE_NAME.B}</span></div></div>`;
+  html += `<div class="cal"><div class="calh"><button id="pm">‹</button><b>${MONTHS[calM.m]} ${calM.y}</b><button id="nm">›</button></div><div class="grid7">${cells}</div><div class="legend">${usedTypes(S).map(t => `<span><i style="background:${TYPE_COLOR[t]}"></i>${TYPE_NAME[t]}</span>`).join('')}</div></div>`;
   // Прогресс: с какого веса начал и какой лучший сейчас; без веса — повторы. Несделанных здесь нет
-  const ids = [...new Set([...db.prog.A, ...db.prog.B, ...S.flatMap(s => s.items.map(i => i.id))])].filter(id => EXM[id]);
+  const ids = [...new Set([...TYPES.flatMap(t => db.prog[t]), ...S.flatMap(s => s.items.map(i => i.id))])].filter(id => EXM[id]);
   const rows = ids.map(id => {
     const st = statsFor(id);
     if (!st.count) return null;
@@ -985,7 +1069,7 @@ function renderHistory() {
   }).filter(Boolean).sort((a, b) => b.kg - a.kg || b.up - a.up || b.n - a.n);
   html += `<h3>Прогресс по упражнениям</h3>` + (rows.length ? `<p class="hsub">Лучший результат и насколько он вырос с первой тренировки</p><div class="list">` + rows.map(r => {
     const un = v => r.kg ? 'кг' : plural(v, 'раз', 'раза', 'раз');
-    return `<div class="row" data-id="${r.id}">${figPic(EXM[r.id], 'th')}<div class="tx"><div class="nm">${EXM[r.id].n}</div><div class="sb">${r.n < 2 ? 'первый результат' : 'начал с ' + fw(r.from) + ' ' + (r.kg ? 'кг' : plural(r.from, 'раза', 'раз', 'раз'))}</div></div><div class="cnt"><b>${fw(r.best)} <small>${un(r.best)}</small></b>${r.up > 0 ? `<span class="up">+${fw(r.up)} ${un(r.up)}</span>` : ''}</div></div>`;
+    return `<div class="row" data-id="${r.id}">${figPic(EXM[r.id], 'th')}<div class="tx"><div class="nm">${nm(EXM[r.id])}</div><div class="sb">${r.n < 2 ? 'первый результат' : 'начал с ' + fw(r.from) + ' ' + (r.kg ? 'кг' : plural(r.from, 'раза', 'раз', 'раз'))}</div></div><div class="cnt"><b>${fw(r.best)} <small>${un(r.best)}</small></b>${r.up > 0 ? `<span class="up">+${fw(r.up)} ${un(r.up)}</span>` : ''}</div></div>`;
   }).join('') + `</div>` : `<div class="empty" style="padding:18px 10px">Здесь появится, как растут твои веса, после первой тренировки.</div>`);
   html += photosHtml();
   $('#main').innerHTML = html;
@@ -1003,8 +1087,8 @@ function monthStep(d) { const t = new Date(calM.y, calM.m + d, 1); calM = { y: t
 // По календарю свайп листает месяцы.
 {
   let x0 = null, y0 = 0, dx = 0, t0 = 0, horiz = null, cal = false, swiped = 0, off = () => {};
-  const pages = () => db.active ? ['w', 'h'] : ['A', 'B', 'h'];
-  const cur = () => tab === 'h' ? pages().length - 1 : db.active ? 0 : pages().indexOf(choose || db.next);
+  const pages = () => db.active ? ['w', 'h'] : [...shown(), 'h'];
+  const cur = () => tab === 'h' ? pages().length - 1 : db.active ? 0 : pages().indexOf(curType());
   const can = () => cal || !!pages()[cur() + (dx < 0 ? 1 : -1)];
   const parts = () => [...document.querySelectorAll(cal ? '.cal .grid7' : '#main > *')];
   const move = (x, anim, op = 1) => parts().forEach(el => { el.style.transition = anim ? 'transform .22s ease-out, opacity .22s' : 'none'; el.style.transform = x ? `translateX(${x}px)` : ''; el.style.opacity = op === 1 ? '' : op; });
@@ -1057,7 +1141,7 @@ function showSession(s, fresh) {
     const nSets = done.reduce((a, i) => a + doneSets(i).length, 0);
     const ton = done.reduce((a, i) => a + doneSets(i).reduce((b, x) => b + (x.w || 0) * (x.r || 0), 0), 0);
     let html = `<div class="sum"><div class="tile"><b>${fmtDur((s.end - s.start) / 1000)}</b><span>время</span></div><div class="tile"><b>${done.length}</b><span>упражнений</span></div><div class="tile"><b>${nSets}</b><span>подходов</span></div><div class="tile"><b>${Math.round(ton).toLocaleString('ru')}</b><span>кг поднято всего</span></div></div>`;
-    html += `<h3>${TYPE_NAME[s.type]}</h3><div class="cards">` + done.filter(i => EXM[i.id]).map(i => { const ds = doneSets(i); return `<div class="card ${ds.length ? '' : 'skip'}">${figPic(EXM[i.id], 'cf')}<div class="cn">${EXM[i.id].n}</div><div class="cs">${ds.length ? ds.map((x, n) => `<div><span>${n + 1}</span>${x.w ? fw(x.w) + ' кг × ' : ''}${x.r || 0}</div>`).join('') : '<div class="sk">пропуск</div>'}</div></div>`; }).join('') + `</div>`;
+    html += `<h3>${TYPE_NAME[s.type]}</h3><div class="cards">` + done.filter(i => EXM[i.id]).map(i => { const ds = doneSets(i); return `<div class="card ${ds.length ? '' : 'skip'}">${figPic(EXM[i.id], 'cf')}<div class="cn">${nm(EXM[i.id])}</div><div class="cs">${ds.length ? ds.map((x, n) => `<div><span>${n + 1}</span>${x.w ? fw(x.w) + ' кг × ' : ''}${x.r || 0}</div>`).join('') : '<div class="sk">пропуск</div>'}</div></div>`; }).join('') + `</div>`;
     html += fresh ? `<div class="act"><button class="pri" id="ok">Отлично</button></div>` : `<div class="act"><button class="warn" id="del">Удалить тренировку</button></div>`;
     sh.bd.innerHTML = html;
     if (fresh) sh.bd.querySelector('#ok').onclick = closeTop;
@@ -1187,16 +1271,19 @@ function viewPhoto(id) {
 function openSettings() {
   openSheet('Настройки', sh => {
     sh.bd.innerHTML = `<h3>Отдых между подходами</h3><div class="chips">${[45, 60, 90, 120, 150, 180].map(s => `<button data-s="${s}" class="${db.rest === s ? 'on' : ''}">${fmtClock(s)}</button>`).join('')}</div>
+      <h3>Ещё тренировки</h3><div class="sws">${['C', 'D'].map(t => `<button class="sw ${db.extra[t] ? 'on' : ''}" data-x="${t}" role="switch" aria-checked="${!!db.extra[t]}"><span>${TYPE_NAME[t]}${t === 'D' ? '&nbsp;' + KB_ICON : ''}</span><i></i></button>`).join('')}</div>
+      <p class="note">Включённая тренировка появится на главном экране. Сами упражнения можно добавить в любую тренировку и без этого.</p>
       <h3>Копия данных</h3><p class="note">Всё хранится только в этой иконке на телефоне. Время от времени сохраняй копию в «Файлы».</p>
       <div class="act" style="margin-top:0"><button id="bk">Сохранить копию</button><button id="rsb">Восстановить из копии</button><input type="file" id="rsf" accept=".json,application/json" hidden></div>
       <h3>Программа</h3><div class="act" style="margin-top:0"><button id="rp">Вернуть упражнения по умолчанию</button></div>
       <div class="ver">Версия ${VERSION}</div>`;
     sh.bd.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { db.rest = +b.dataset.s; save(); sh.refresh(); });
+    sh.bd.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const t = b.dataset.x; db.extra[t] = !db.extra[t]; if (!db.extra[t] && choose === t) choose = null; save(); sh.refresh(); });
     sh.bd.querySelector('#bk').onclick = backup;
     sh.bd.querySelector('#rsb').onclick = () => sh.bd.querySelector('#rsf').click();
     sh.bd.querySelector('#rsf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
     sh.bd.querySelector('#rp').onclick = async () => {
-      const v = await ask('Вернуть программу?', 'Упражнения и порядок в обеих тренировках станут как в начале. История не пропадёт.', [{ t: 'Вернуть', v: 1, cls: 'pri' }, { t: 'Отмена', v: null }]);
+      const v = await ask('Вернуть программу?', 'Упражнения и порядок во всех тренировках станут как в начале. История не пропадёт.', [{ t: 'Вернуть', v: 1, cls: 'pri' }, { t: 'Отмена', v: null }]);
       if (v) { db.prog = JSON.parse(JSON.stringify(DEFAULT_PROG)); save(); toast('Готово'); }
     };
   });

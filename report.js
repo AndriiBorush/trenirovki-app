@@ -1,13 +1,15 @@
-// Отчёт PDF: страницы рисуются как обычная разметка, снимаются html2canvas и складываются в PDF.
+// Отчёт: страницы рисуются как обычная разметка, снимаются html2canvas и складываются в PDF.
 const GROUP = {
   bench: 'Грудь', incline: 'Грудь', pecdeck: 'Грудь',
   dbpress: 'Плечи', lateral: 'Плечи', ohp: 'Плечи',
   pushdown: 'Трицепс', ohext: 'Трицепс', closegrip: 'Трицепс', skull: 'Трицепс',
   pulldown: 'Спина', bbrow: 'Спина', dbrow: 'Спина', pullover: 'Спина', rgpulldown: 'Спина',
   curl: 'Бицепс', hammer: 'Бицепс',
-  crunch: 'Пресс', legraise: 'Пресс',
+  crunch: 'Пресс', legraise: 'Пресс', hangraise: 'Пресс',
+  puwide: 'Спина', pumid: 'Спина', puclose: 'Спина', purev: 'Спина', purevclose: 'Бицепс', dipchest: 'Грудь', diptri: 'Трицепс',
+  kbswing: 'Ноги', kbsquat: 'Ноги', kbsnatch: 'Плечи', kbpress: 'Плечи', kbrow: 'Спина', kbfloor: 'Грудь', kbcurl: 'Бицепс', kbohext: 'Трицепс',
 };
-const GROUP_COLOR = { 'Грудь': '#d6b48a', 'Плечи': '#f0a35e', 'Трицепс': '#e5484d', 'Спина': '#7aa2f7', 'Бицепс': '#4cc38a', 'Пресс': '#b48ad6' };
+const GROUP_COLOR = { 'Грудь': '#d6b48a', 'Плечи': '#f0a35e', 'Трицепс': '#e5484d', 'Спина': '#7aa2f7', 'Бицепс': '#4cc38a', 'Пресс': '#b48ad6', 'Ноги': '#5fc9d8' };
 
 function periodPresets() {
   const n = new Date(), y = n.getFullYear(), m = n.getMonth();
@@ -29,13 +31,13 @@ function periodLabel(from, to) {
 
 let reportPick = 'cur';
 function openReport() {
-  openSheet('Отчёт PDF', sh => {
+  openSheet('Отчёт', sh => {
     const P = periodPresets();
     const [, from, to] = P[reportPick];
     const list = db.sessions.filter(s => s.start >= +from && s.start < +to);
     sh.bd.innerHTML = `<div class="chips">${Object.entries(P).map(([k, v]) => `<button data-k="${k}" class="${k === reportPick ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
       <p class="note" style="margin-top:14px">${periodLabel(from, to)} · тренировок: ${list.length}</p>
-      <div class="act"><button class="pri" id="mk" ${list.length ? '' : 'disabled style="opacity:.4"'}>Создать PDF</button></div>`;
+      <div class="act"><button class="pri" id="mk" ${list.length ? '' : 'disabled style="opacity:.4"'}>Создать отчёт</button></div>`;
     sh.bd.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { reportPick = b.dataset.k; sh.refresh(); });
     sh.bd.querySelector('#mk').onclick = () => { if (list.length) showDeck(from, to, list); };
   });
@@ -86,19 +88,23 @@ function deckHtml(from, to, list, shots = []) {
   let pn = 0;
   const page = (t, body) => { pn++; pages.push(`<div class="dk-slide">${top(t, pn)}${body}</div>`); };
 
-  // 1. обложка
+  // 1. общая страница: цифры, ритм, мышцы и большой календарь
+  const gs = Object.entries(st.groups).sort((a, b) => b[1] - a[1]);
+  const gmax = Math.max(1, ...gs.map(g => g[1]));
+  const bars = gs.map(([g, n]) => `<div class="dk-bar"><span>${g}</span><div><i style="width:${(n / gmax * 100).toFixed(1)}%;background:${GROUP_COLOR[g] || '#8a909c'}"></i></div><b>${n}</b><em>${Math.round(n / Math.max(1, st.sets) * 100)}%</em></div>`).join('');
+  const facts = [];
+  if (st.n > 1) facts.push(['В среднем тренировка', `раз в ${st.avgGap.toLocaleString('ru', { maximumFractionDigits: 1 })} ${plural(Math.round(st.avgGap), 'день', 'дня', 'дней')}`]);
+  if (st.n > 1) facts.push(['Самый длинный перерыв', `${Math.round(st.gapMax)} ${plural(Math.round(st.gapMax), 'день', 'дня', 'дней')}`]);
+  if (st.longest) facts.push(['Самая длинная тренировка', `${fmtDur((st.longest.end - st.longest.start) / 1000)} · ${dshort(st.longest.start)}`]);
+  if (st.exList[0]) facts.push(['Чаще всего', `${nm(EXM[st.exList[0].id])} — ${st.exList[0].count}&nbsp;${plural(st.exList[0].count, 'раз', 'раза', 'раз')}`]);
+  const K = (v, t, d = '') => `<div class="dk-k"><b>${v}</b><span>${t}</span>${prevList.length ? d : ''}</div>`;
   pn++;
-  pages.push(`<div class="dk-slide dk-cover"><div class="dk-top"><span>Отчёт о тренировках</span><span>1</span></div>
+  pages.push(`<div class="dk-slide dk-cover dk-one"><div class="dk-top"><span>Отчёт о тренировках</span><span>1</span></div>
     <div class="dk-big">${label[0].toUpperCase() + label.slice(1)}</div>
-    <div class="dk-kpis">
-      <div class="dk-k"><b>${st.n}</b><span>${plural(st.n, 'тренировка', 'тренировки', 'тренировок')}</span>${prevList.length ? dlt(st.n, pv.n) : ''}</div>
-      <div class="dk-k"><b>${fmtHM(st.sec)}</b><span>в зале всего</span>${prevList.length ? dlt(st.sec / 60, pv.sec / 60, ' мин') : ''}</div>
-      <div class="dk-k"><b>${Math.round(st.sec / Math.max(1, st.n) / 60)}<small> мин</small></b><span>в среднем одна тренировка</span></div>
-      <div class="dk-k"><b>${fnum(st.sets)}</b><span>подходов</span></div>
-      <div class="dk-k"><b>${fnum(st.reps)}</b><span>повторений</span></div>
-      <div class="dk-k"><b>${(st.ton / 1000).toLocaleString('ru', { maximumFractionDigits: 1 })}<small> т</small></b><span>поднято всего (вес × повторы)</span></div>
-    </div>
-    <div class="dk-types"><span><i style="background:#d6b48a"></i>${TYPE_NAME.A}: <b>${st.types.A || 0}</b></span><span><i style="background:#7aa2f7"></i>${TYPE_NAME.B}: <b>${st.types.B || 0}</b></span></div></div>`);
+    <div class="dk-kpis">${K(st.n, plural(st.n, 'тренировка', 'тренировки', 'тренировок'), dlt(st.n, pv.n))}${K(fmtHM(st.sec), 'в зале всего', dlt(st.sec / 60, pv.sec / 60, ' мин'))}${K(Math.round(st.sec / Math.max(1, st.n) / 60) + '<small> мин</small>', 'в среднем одна')}${K(fnum(st.sets), plural(st.sets, 'подход', 'подхода', 'подходов'))}${K(fnum(st.reps), plural(st.reps, 'повторение', 'повторения', 'повторений'))}${K((st.ton / 1000).toLocaleString('ru', { maximumFractionDigits: 1 }) + '<small> т</small>', 'поднято всего')}</div>
+    <div class="dk-cols"><div><div class="dk-sub">Ритм</div>${facts.map(f => `<div class="dk-fact"><span>${f[0]}</span><b>${f[1]}</b></div>`).join('')}
+      <div class="dk-sub" style="margin-top:20px">Подходов по группам мышц</div>${bars}</div>
+    <div>${calendarsHtml(from, to, list)}<div class="dk-types">${usedTypes(list).filter(t => st.types[t] || t < 'C').map(t => `<span><i style="background:${TYPE_COLOR[t]}"></i>${TYPE_NAME[t]}: <b>${st.types[t] || 0}</b></span>`).join('')}</div></div></div></div>`);
 
   // 2. упражнения — по 8 на страницу
   for (let i = 0; i < st.exList.length; i += 8) {
@@ -107,30 +113,18 @@ function deckHtml(from, to, list, shots = []) {
       const x = EXM[e.id];
       const p = e.pts;
       const gain = p.length >= 2 ? p[p.length - 1].y - p[0].y : 0;
-      return `<div class="dk-card"><img alt="" src="${FIG.pic(x.id)}" style="display:block;background:#0e1016;width:100%;aspect-ratio:200/160"><div class="dk-cn">${x.n}</div>
+      return `<div class="dk-card"><img alt="" src="${FIG.pic(x.id)}" style="display:block;background:#0e1016;width:100%;aspect-ratio:200/160"><div class="dk-cn">${nm(x)}</div>
         <div class="dk-cc"><b>${e.count}</b> ${plural(e.count, 'раз', 'раза', 'раз')} · ${e.sets} ${plural(e.sets, 'подход', 'подхода', 'подходов')}</div>
         <div class="dk-cw">${e.best ? 'лучший ' + fw(e.best) + ' кг' : e.reps + ' ' + plural(e.reps, 'повтор', 'повтора', 'повторов')}${gain > 0 ? ` <i class="up">+${fw(gain)} кг</i>` : ''}</div></div>`;
     }).join('') + `</div>`);
   }
-
-  // 3. мышцы и регулярность
-  const gs = Object.entries(st.groups).sort((a, b) => b[1] - a[1]);
-  const gmax = Math.max(1, ...gs.map(g => g[1]));
-  const bars = gs.map(([g, n]) => `<div class="dk-bar"><span>${g}</span><div><i style="width:${(n / gmax * 100).toFixed(1)}%;background:${GROUP_COLOR[g] || '#8a909c'}"></i></div><b>${n}</b><em>${Math.round(n / Math.max(1, st.sets) * 100)}%</em></div>`).join('');
-  const facts = [];
-  if (st.n > 1) facts.push(['В среднем тренировка', `раз в ${st.avgGap.toLocaleString('ru', { maximumFractionDigits: 1 })} ${plural(Math.round(st.avgGap), 'день', 'дня', 'дней')}`]);
-  if (st.n > 1) facts.push(['Самый длинный перерыв', `${Math.round(st.gapMax)} ${plural(Math.round(st.gapMax), 'день', 'дня', 'дней')}`]);
-  if (st.longest) facts.push(['Самая длинная тренировка', `${fmtDur((st.longest.end - st.longest.start) / 1000)} · ${dshort(st.longest.start)}`]);
-  if (st.exList[0]) facts.push(['Чаще всего', `${EXM[st.exList[0].id].n} — ${st.exList[0].count} ${plural(st.exList[0].count, 'раз', 'раза', 'раз')}`]);
-  page('На какие мышцы и как регулярно', `<div class="dk-two"><div><div class="dk-sub">Подходов по группам мышц</div>${bars}</div>
-    <div><div class="dk-sub">Ритм</div>${facts.map(f => `<div class="dk-fact"><span>${f[0]}</span><b>${f[1]}</b></div>`).join('')}${calendarsHtml(from, to, list)}</div></div>`);
 
   // 4. прогресс в весах
   const prog = st.exList.filter(e => e.pts.length >= 2).slice(0, 4);
   if (prog.length) {
     page('Прогресс в весах', `<div class="dk-charts">` + prog.map(e => {
       const p = e.pts, a = p[0].y, b = p[p.length - 1].y;
-      return `<div class="dk-ch"><div class="dk-chh"><span>${EXM[e.id].n}</span><b>${fw(a)} → ${fw(b)} кг ${b > a ? `<i class="up">+${fw(b - a)}</i>` : ''}</b></div>${lineSvg(p)}</div>`;
+      return `<div class="dk-ch"><div class="dk-chh"><span>${nm(EXM[e.id])}</span><b>${fw(a)} → ${fw(b)} кг ${b > a ? `<i class="up">+${fw(b - a)}</i>` : ''}</b></div>${lineSvg(p)}</div>`;
     }).join('') + `</div>`);
   }
   // 5. фото «До» и «После» за месяцы периода — в самом конце
@@ -161,14 +155,14 @@ function calendarsHtml(from, to, list) {
   if (months.length > 3) {
     const cnt = months.map(m => list.filter(s => { const d = new Date(s.start); return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth(); }).length);
     const mx = Math.max(1, ...cnt);
-    return `<div class="dk-sub" style="margin-top:22px">Тренировок по месяцам</div><div class="dk-mbars">` + months.map((m, i) => `<div><b>${cnt[i] || ''}</b><i style="height:${(cnt[i] / mx * 110).toFixed(0)}px"></i><span>${MONTHS[m.getMonth()].slice(0, 3)}</span></div>`).join('') + `</div>`;
+    return `<div class="dk-sub">Тренировок по месяцам</div><div class="dk-mbars">` + months.map((m, i) => `<div><b>${cnt[i] || ''}</b><i style="height:${(cnt[i] / mx * 280).toFixed(0)}px"></i><span>${MONTHS[m.getMonth()].slice(0, 3)}</span></div>`).join('') + `</div>`;
   }
-  return `<div class="dk-cals">` + months.map(m => {
+  return `<div class="dk-cals n${months.length}">` + months.map(m => {
     const shift = (m.getDay() + 6) % 7, days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-    let c = '';
+    let c = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(w => `<em>${w}</em>`).join('');
     for (let i = 0; i < shift; i++) c += '<span></span>';
     for (let d = 1; d <= days; d++) { const t = byDay[m.getFullYear() + '-' + pad(m.getMonth() + 1) + '-' + pad(d)]; c += `<span class="${t || ''}">${d}</span>`; }
-    return `<div class="dk-cal"><div>${MONTHS[m.getMonth()]}</div><div class="dk-g">${c}</div></div>`;
+    return `<div class="dk-cal"><div>${MONTHS[m.getMonth()][0].toUpperCase() + MONTHS[m.getMonth()].slice(1)}</div><div class="dk-g">${c}</div></div>`;
   }).join('') + `</div>`;
 }
 
@@ -199,7 +193,7 @@ async function showDeck(from, to, list) {
   v.id = 'pdfview';
   v.innerHTML = `<div class="pv-head"><button id="pvx">Закрыть</button><b>Отчёт</b><span style="width:70px"></span></div>
     <div class="pv-scroll"><div class="dk" id="deck">${html}</div></div>
-    <div class="pv-foot"><p class="pv-hint" id="pv-hint">Собираю PDF…</p><button class="big" id="pv-save" disabled style="opacity:.5">Сохранить PDF</button></div>`;
+    <div class="pv-foot"><p class="pv-hint" id="pv-hint">Собираю отчёт…</p><button class="big" id="pv-save" disabled style="opacity:.5">Сохранить отчёт</button></div>`;
   document.body.appendChild(v);
   v.querySelector('#pvx').onclick = closeDeck;
   swipeClose(v, v.querySelector('.pv-scroll'), closeDeck);
@@ -211,7 +205,7 @@ async function showDeck(from, to, list) {
     deckPdf = f;
     const b = document.getElementById('pv-save'); b.disabled = false; b.style.opacity = '';
     document.getElementById('pv-hint').textContent = 'Откроется «Поделиться»: «Сохранить в Файлы» или отправить';
-  }).catch(() => { const h = document.getElementById('pv-hint'); if (h) h.textContent = 'Не получилось собрать PDF'; });
+  }).catch(() => { const h = document.getElementById('pv-hint'); if (h) h.textContent = 'Не получилось собрать отчёт'; });
 }
 function fitDeck() { const d = document.getElementById('deck'); if (d) d.style.zoom = Math.min(1, (window.innerWidth - 16) / 1123); }
 window.addEventListener('resize', fitDeck);
