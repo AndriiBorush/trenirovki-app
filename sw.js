@@ -1,6 +1,6 @@
 // Офлайн-кэш приложения. При каждом изменении файлов меняйте версию CACHE.
-const CACHE = 'trenirovki-v19';
-const ASSETS = ['./', './index.html', './figs.js', './man.js', './man.webp', './pics.js', './report.js', './html2canvas.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'trenirovki-v22';
+const ASSETS = ['./', './index.html', './figs.js', './man.js', './man.webp', './pics.js', './torso.js', './report.js', './html2canvas.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   // cache: 'reload' — берём файлы прямо с сайта, мимо памяти браузера

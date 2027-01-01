@@ -463,6 +463,80 @@ button.sl:active{background:rgba(255,255,255,.045)}
 .rseg{display:grid;grid-template-columns:repeat(6,1fr);margin:2px 14px 14px;padding:3px;border-radius:14px;background:rgba(0,0,0,.3)}
 .rseg button{height:38px;border-radius:11px;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .rseg button.on{background:linear-gradient(150deg,#f4d6ac,#cf9f69);color:#191309}
+/* Переключатель с торсами */
+.seg{height:58px;border-radius:19px}
+.seg button,.seg button.on,.seg.many button,.seg.many button.on{position:relative;height:50px;padding:0;border-radius:15px;overflow:hidden}
+.seg button.on{background:#343947}
+.torso{position:absolute;left:50%;top:2px;height:57px;transform:translateX(-50%);pointer-events:none}
+.seg button:not(.on) .torso,.seg button:not(.on) .ti{filter:saturate(.75) brightness(.55)}
+/* четыре тренировки: места мало, показываем сам торс, рука уходит за край */
+.seg.many .torso.B{transform:translateX(-30%)}
+.ti{display:grid;place-items:center;color:var(--gold)}.ti svg{width:26px;height:26px;margin:0}
+.chip{display:block;position:relative;width:104px;height:50px;border-radius:15px;overflow:hidden;background:#262b37}
+main,.pv main{padding-top:calc(env(safe-area-inset-top) + 100px)}
+body[data-scr=hist] main{padding-top:calc(env(safe-area-inset-top) + 88px)}
+/* Маршрут */
+#list.route{display:block;position:relative}
+#list.route>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#list.route .grip svg{position:static;width:13px;height:13px}
+#list.route>svg path{fill:none;stroke-linecap:round}
+#list.route .a{stroke:#434a59;stroke-width:3;stroke-dasharray:1 9;vector-effect:non-scaling-stroke}
+#list.route .g{stroke:var(--gold);stroke-width:4;vector-effect:non-scaling-stroke}
+#list.route .row{display:block;position:absolute;left:0;right:0;height:114px;min-height:0;padding:0;margin:0;border-radius:24px;background:none;opacity:1}
+#list.route .row.drag{background:rgba(32,36,47,.94)}
+#list.route .th{position:absolute;top:9px;width:120px;height:96px;background:none;border-radius:0;object-fit:contain}
+#list.route .l .th{left:0}#list.route .r .th{right:0}
+#list.route .tx{position:absolute;top:0;bottom:0;min-height:0;padding:0;display:flex;flex-direction:column;justify-content:center}
+#list.route .l .tx{left:calc(var(--x) + 28px);right:0}
+#list.route .r .tx{left:0;right:calc(100% - var(--x) + 28px);text-align:right;align-items:flex-end}
+#list.route .nm{font-size:16px;line-height:1.18;overflow-wrap:break-word}
+#list.route .segs{position:static;width:92px;margin-top:10px}
+#list.route .grip{position:absolute;left:var(--x);top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center}
+#list.route .grip b{width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2.5px solid #5d6575;background:var(--bg);display:grid;place-items:center}
+#list.route .done .th,#list.route .done .tx{opacity:.42}
+#list.route .done .grip b{width:22px;height:22px;border:0;background:var(--gold);color:#191309}
+#list.route .cur .nm{font-size:18.5px;font-weight:700}
+#list.route .cur .th{top:-1px;width:142px;height:114px}
+#list.route .l.cur .th{left:-10px}#list.route .r.cur .th{right:-10px}
+#list.route .cur .grip b{width:28px;height:28px;border:4px solid #ff9f43;background:radial-gradient(circle,#ff9f43 5px,var(--bg) 6px);box-shadow:0 0 0 10px rgba(255,159,67,.16)}
+/* «Добавить упражнение»: строка с плюсом вместо пунктирной рамки */
+.add{display:flex;align-items:center;gap:14px;border:0;padding:12px 9px;margin-top:6px;font-size:16px;font-weight:600;color:var(--gold);text-align:left}
+.add b{flex:none;width:78px;display:grid;place-items:center}
+.add b::before,.radd b::before{content:'';grid-area:1/1;width:40px;height:40px;border-radius:50%;background:rgba(224,187,140,.15)}
+.add svg,.radd svg{grid-area:1/1;width:20px;height:20px;z-index:1}
+#list.route .radd{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14.5px;font-weight:600;color:var(--gold)}
+#list.route .radd b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bg)}
+#list.route .radd svg{position:static;width:20px;height:20px}
+.radd:active,.mini button:active,.vw button:active{transform:scale(.96)}
+/* «Вернуть» после пропуска */
+.toast.undo{display:flex;align-items:center;gap:16px;padding:6px 8px 6px 18px;border-radius:22px;font-size:15px;pointer-events:auto;white-space:nowrap}
+.toast button{height:34px;padding:0 15px;border-radius:17px;background:rgba(224,187,140,.18);color:var(--gold);font-weight:600}
+body.resting .toast{bottom:calc(var(--isl) + 148px)}
+/* Выбор вида */
+.vw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vw button{display:grid;justify-items:center;gap:8px;padding:15px 4px 12px;border-radius:20px;background:rgba(24,27,36,.9);color:#697080;font-size:14.5px;font-weight:600;box-shadow:inset 0 0 0 1.5px transparent}
+.vw svg{width:48px;height:44px}
+.vw button.on{color:var(--gold);background:rgba(224,187,140,.1);box-shadow:inset 0 0 0 1.5px var(--gold)}
+/* Зал */
+.hall{margin:-12px -16px 0}
+.scene{position:relative;height:clamp(230px,calc(100lvh - 470px),390px);overflow:hidden;background:radial-gradient(ellipse 60% 80% at 50% 62%,#363d4c,#12151c 62%,var(--bg))}
+.beam{position:absolute;left:50%;top:0;width:340px;height:calc(100% - 12px);transform:translateX(-50%);background:linear-gradient(rgba(244,214,172,.24),rgba(244,214,172,.03));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);pointer-events:none}
+.floor{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#232834,#0b0d12)}
+.track{position:absolute;inset:0;display:flex;align-items:flex-end;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;padding:0 19vw}
+.track::-webkit-scrollbar{display:none}
+.slot{flex:none;width:62vw;height:100%;scroll-snap-align:center;display:flex;align-items:flex-end;justify-content:center}
+.slot img{display:block;width:min(88vw,calc((clamp(230px,calc(100lvh - 470px),390px) - 26px)*1.25));margin:0 -16vw 15px;transform-origin:50% 100%;pointer-events:none}
+.hn{min-height:112px;padding:20px 26px 0;text-align:center}
+.hn .nm{font-size:27px;font-weight:700;letter-spacing:-.6px;line-height:1.1;text-wrap:balance}
+.hn .segs{max-width:none;justify-content:center;gap:6px;margin-top:15px}.hn .segs i{flex:0 1 40px;height:6px;border-radius:3px}.hn .segs.all i{background:var(--green)}
+.mini{display:flex;justify-content:safe center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:12px 16px 4px}
+.mini::-webkit-scrollbar{display:none}
+.mini button{position:relative;flex:1 0 46px;max-width:58px;height:54px;border-radius:13px;display:grid;place-items:center;overflow:hidden}
+.mini img{width:62px;opacity:.42}
+.mini .ok::after{content:'';position:absolute;bottom:4px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--green)}
+.mini .cu{background:rgba(224,187,140,.13)}.mini .cu img{opacity:1}
+.mini .plus{color:var(--gold)}.mini .plus::before{content:'';grid-area:1/1;width:36px;height:36px;border-radius:50%;background:rgba(224,187,140,.15)}.mini .plus svg{grid-area:1/1;width:18px;height:18px}
+body.paused[data-scr=work] .hall{opacity:.5}
 </style>
 </head>
 <body>
@@ -478,6 +552,7 @@ button.sl:active{background:rgba(255,255,255,.045)}
 <div class="toast" id="toast"></div>
 <script src="man.js"></script>
 <script src="pics.js"></script>
+<script src="torso.js"></script>
 <script src="figs.js"></script>
 <script src="report.js"></script>
 <script>
@@ -485,7 +560,7 @@ button.sl:active{background:rgba(255,255,255,.045)}
 const PREVIEW = false;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 19;
+const VERSION = 22;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
@@ -565,6 +640,9 @@ function load() {
   db.next = db.next || 'A';
   db.active = db.active || null;
   db.mix = db.mix || {};
+  // в версии 20 маршрут включался отдельным переключателем
+  if (!db.view) db.view = db.route ? 'route' : 'list';
+  delete db.route;
   db.restEnd = db.restEnd || null;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Не удалось сохранить'); } }
@@ -608,9 +686,16 @@ function statsFor(id) {
 
 // ---------- мелочи интерфейса ----------
 let toastT;
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
+function toast(t, undo) {
+  const el = $('#toast');
+  el.textContent = t;
+  el.classList.toggle('undo', !!undo);
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Вернуть'; b.onclick = () => { el.classList.remove('on', 'undo'); undo(); }; el.append(b); }
+  el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on', 'undo'), undo ? 6000 : 1800);
+}
 function figPic(ex, cls = '') { return `<img alt="" class="${cls}" src="${FIG.pic(ex.id)}">`; }
 const ICON = {
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5.500v13M5.500 12h13"/></svg>',
   mix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.2c1.6 0 3 .8 3.9 2.1l3.8 5.8A4.7 4.7 0 0 0 17.800 17H21M3 17h3.200c1.600 0 3-.8 3.900-2.100M13.900 9.100A4.700 4.700 0 0 1 17.800 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.200" height="14" rx="1.500"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.500"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
@@ -851,19 +936,19 @@ function orderOf(type) {
   const p = db.prog[type], m = db.mix[type];
   return m ? [...m.filter(id => p.includes(id)), ...p.filter(id => !m.includes(id))] : p;
 }
-// во время тренировки начатые упражнения остаются сверху, мешаются только оставшиеся, пропущенные — в конце
+// во время тренировки начатые упражнения остаются сверху, мешаются только оставшиеся; пропущенных на экране нет
 function mixActive() {
   const a = db.active, got = it => doneSets(it).length > 0, full = it => it.sets.every(s => s.done);
-  const begun = a.items.filter(got), on = [...begun.filter(full), ...begun.filter(it => !full(it))];
-  const left = a.items.filter(it => !got(it) && !it.skip), skip = a.items.filter(it => !got(it) && it.skip);
+  const begun = a.items.filter(it => got(it) && !it.skip), on = [...begun.filter(full), ...begun.filter(it => !full(it))];
+  const left = a.items.filter(it => !got(it) && !it.skip), skip = a.items.filter(it => it.skip);
   if (left.length < 2) { toast('Мешать уже нечего'); return; }
   const o = mixOrder(left.map(it => it.id), on.length ? on[on.length - 1].id : null);
   a.items = [...on, ...o.map(id => left.find(it => it.id === id)), ...skip];
-  a.mixed = true; save(); render(); dealt();
+  a.mixed = true; hallKey = ''; save(); render(); dealt();
 }
 // короткое движение строк, чтобы было видно, что порядок сменился
 function dealt() {
-  document.querySelectorAll('#list .row').forEach((r, i) => { if (r.animate) r.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 35, easing: 'ease-out', fill: 'backwards' }); });
+  document.querySelectorAll('#list .row, #list .mini button').forEach((r, i) => { if (r.animate) r.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 35, easing: 'ease-out', fill: 'backwards' }); });
 }
 
 // ---------- тренировка ----------
@@ -964,27 +1049,118 @@ document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => {
   tab = b.dataset.tab; render(); window.scrollTo(0, 0);
 });
 
+// тренировка картинкой: торс с рабочими мышцами, у турника и гири — значок
+const typePic = t => TORSO[t] ? `<img class="torso ${t}" alt="" src="${TORSO[t]}">` : `<span class="ti">${t === 'C' ? ICON.bars : KB_ICON}</span>`;
+
+// ---------- пропуск ----------
+// Пропущенное остаётся в данных тренировки с пометкой skip, но на экране его нет. Программа не меняется
+const onScreen = a => a.items.filter(it => !it.skip);
+function skipItem(it) {
+  const a = db.active;
+  it.skip = true; save(); render();
+  toast('Пропущено', () => { if (db.active !== a) return; it.skip = false; save(); render(); });
+}
+// новый порядок видимых; пропущенные остаются на своих местах, чтобы не сбить программу
+function reorderActive(a, arr) {
+  const q = arr.slice();
+  a.items = a.items.map(it => it.skip ? it : q.shift());
+  if (!a.mixed) db.prog[a.type] = a.items.map(x => x.id);
+  save();
+}
+// какое упражнение сейчас: начатое, а если такого нет — первое несделанное
+const fullItem = it => it.sets.length > 0 && it.sets.every(s => s.done);
+function curIndex(L) {
+  const i = L.findIndex(it => doneSets(it).length && !fullItem(it));
+  return i >= 0 ? i : L.findIndex(it => !fullItem(it));
+}
+// «Добавить упражнение» в списке
+const ADD_ROW = `<button class="add" id="addEx"><b>${ICON.plus}</b><span>Добавить упражнение</span></button>`;
+
+// ---------- вид «Зал» ----------
+// упражнения стоят в ряд на одном полу, среднее — под прожектором; ряд листается вбок
+let hallI = 0, hallKey = '';
+function hallHtml(L) {
+  const act = !!(L[0] && L[0].item), key = (act ? 'w' + db.active.id : 'i' + curType());
+  if (key !== hallKey) { hallKey = key; hallI = act ? Math.max(0, curIndex(L.map(x => x.item))) : 0; }
+  hallI = Math.max(0, Math.min(hallI, L.length - 1));
+  // упражнение под прожектором закончено — выходит следующее
+  if (act && fullItem(L[hallI].item)) { const c = curIndex(L.map(x => x.item)); if (c >= 0) hallI = c; }
+  const ok = x => act && fullItem(x.item);
+  return `<div class="hall" id="list"><div class="scene"><div class="floor"></div><div class="beam"></div><div class="track">${L.map((x, i) => `<div class="slot" data-i="${i}">${figPic(EXM[x.id])}</div>`).join('')}</div></div>
+    <div class="hn"></div><div class="mini">${L.map((x, i) => `<button class="${ok(x) ? 'ok' : ''}" data-i="${i}" aria-label="${EXM[x.id].n}">${figPic(EXM[x.id])}</button>`).join('')}<button class="plus" id="addEx" aria-label="Добавить упражнение">${ICON.plus}</button></div></div>`;
+}
+function bindHall(L, onTap) {
+  const el = $('#list'), tr = el.querySelector('.track'), slots = [...tr.children], mini = [...el.querySelectorAll('.mini [data-i]')];
+  const at = i => slots[i].offsetLeft - (tr.clientWidth - slots[i].offsetWidth) / 2;
+  const label = () => {
+    const x = L[hallI], it = x.item, all = it && fullItem(it);
+    el.querySelector('.hn').innerHTML = `<div class="nm">${nm(EXM[x.id])}</div>${it ? `<div class="segs ${all ? 'all' : ''}">${it.sets.map(s => `<i class="${s.done ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
+    mini.forEach((b, i) => b.classList.toggle('cu', i === hallI));
+  };
+  // чем ближе к середине, тем светлее и крупнее
+  const light = () => slots.forEach((s, i) => {
+    const d = Math.min(1, Math.abs(tr.scrollLeft - at(i)) / slots[i].offsetWidth), g = s.firstChild;
+    g.style.filter = `brightness(${(1 - 0.68 * d).toFixed(2)})`; g.style.transform = `scale(${(1 - 0.28 * d).toFixed(3)})`;
+  });
+  tr.scrollLeft = at(hallI); light(); label();
+  tr.addEventListener('scroll', () => {
+    light();
+    let b = 0;
+    slots.forEach((s, i) => { if (Math.abs(tr.scrollLeft - at(i)) < Math.abs(tr.scrollLeft - at(b))) b = i; });
+    if (b !== hallI) { hallI = b; label(); }
+  }, { passive: true });
+  const to = i => tr.scrollTo({ left: at(i), behavior: 'smooth' });
+  slots.forEach((s, i) => s.onclick = () => i === hallI ? onTap(i) : to(i));
+  mini.forEach((b, i) => b.onclick = () => to(i));
+  el.querySelector('.hn').onclick = () => onTap(hallI);
+}
+
+// ---------- вид «Маршрут» ----------
+// упражнения — точки на одном пути; за точку можно перетащить. L: [{ id, item }], item есть только во время тренировки
+const RT_H = 114, RT_X = [50, 57, 46, 57, 45, 54];
+function routeHtml(L) {
+  const act = !!(L[0] && L[0].item), X = i => RT_X[i % RT_X.length], Y = i => i * RT_H + RT_H / 2;
+  let cur = -1, k = 0;
+  if (act) {
+    cur = curIndex(L.map(x => x.item));
+    // пройденный путь — до первого несделанного
+    while (k < L.length && fullItem(L[k].item)) k++;
+  }
+  const path = (a, b) => { let d = `M${X(a)} ${Y(a)}`; for (let i = a + 1; i <= b; i++) d += `C${X(i - 1)} ${Y(i - 1) + RT_H / 2} ${X(i)} ${Y(i) - RT_H / 2} ${X(i)} ${Y(i)}`; return d; };
+  // последняя точка пути — «Добавить упражнение»
+  const last = L.length - 1, gold = act && k ? Math.min(k, last) : 0, H = L.length * RT_H + 96;
+  return `<div class="list route" id="list" style="height:${H}px">` +
+    (L.length ? `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path class="a" d="${path(0, last)}C${X(last)} ${Y(last) + 50} 50 ${Y(last) + 50} 50 ${Y(last) + 100}"/>${gold ? `<path class="g" d="${path(0, gold)}"/>` : ''}</svg>` : '') +
+    L.map((x, i) => {
+      const ex = EXM[x.id], it = x.item, all = it && fullItem(it), c = i === cur;
+      return `<div class="row ${i % 2 ? 'r' : 'l'} ${all ? 'done' : ''} ${c ? 'cur' : ''}" data-i="${i}" style="top:${i * RT_H}px;--x:${X(i)}%">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div>${it && !all && (c || doneSets(it).length) ? `<div class="segs">${it.sets.map(s => `<i class="${s.done ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div><div class="grip"><b>${all ? ICON.check : ''}</b></div></div>`;
+    }).join('') + `<button class="radd" id="addEx" style="top:${L.length ? Y(last) + 76 : 20}px"><b>${ICON.plus}</b><span>Добавить упражнение</span></button></div>`;
+}
+
 function renderWorkout() {
   const a = db.active;
   const main = $('#main');
   if (a) {
     const ps = !!a.pausedAt;
-    $('#ttl').textContent = ps ? 'Пауза' : TYPE_NAME[a.type];
+    if (ps) $('#ttl').textContent = 'Пауза';
+    else if (TORSO[a.type]) $('#ttl').innerHTML = `<span class="chip" role="img" aria-label="${TYPE_NAME[a.type]}">${typePic(a.type)}</span>`;
+    else $('#ttl').textContent = TYPE_NAME[a.type];
     $('#hr').innerHTML = `<button class="iconbtn" id="mix" aria-label="Перемешать упражнения">${ICON.mix}</button><button class="clockb ${ps ? 'ps' : ''}" id="pause" aria-label="${ps ? 'Продолжить' : 'Пауза'}">${ps ? ICON.play : ICON.pause}<span id="clock">${fmtClock(worked(a) / 1000)}</span></button>`;
     $('#mix').onclick = mixActive;
     $('#pause').onclick = ps ? resumeWorkout : pauseWorkout;
-    main.innerHTML = `<div class="list" id="list">` +
-      a.items.map((it, i) => {
-        const ex = EXM[it.id];
-        const all = doneSets(it).length && doneSets(it).length === it.sets.length;
-        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div>${it.skip ? '<div class="sb">Пропущено</div>' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
-      }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
-    main.querySelectorAll('[data-skip]').forEach(b => b.onclick = e => {
-      e.stopPropagation();
-      const it = a.items[+b.dataset.skip];
-      it.skip = !it.skip; save(); render();
-    });
-    bindRows(a.items, i => openExercise(i), arr => { a.items = arr; if (!a.mixed) db.prog[a.type] = arr.map(x => x.id); save(); });
+    const V = onScreen(a), open = i => openExercise(a.items.indexOf(V[i])), L = V.map(it => ({ id: it.id, item: it }));
+    if (db.view === 'hall' && V.length) {
+      main.innerHTML = hallHtml(L);
+      bindHall(L, open);
+    } else {
+      main.innerHTML = db.view === 'route' ? routeHtml(L) : `<div class="list" id="list">` +
+        V.map((it, i) => {
+          const ex = EXM[it.id];
+          return `<div class="row ${fullItem(it) ? 'done' : ''}" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div><div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div></div><button class="pill" data-skip="${i}">Пропуск</button><div class="grip">${ICON.grip}</div></div>`;
+        }).join('') + `</div>` + ADD_ROW;
+      main.querySelectorAll('[data-skip]').forEach(b => b.onclick = e => { e.stopPropagation(); skipItem(V[+b.dataset.skip]); });
+      bindRows(V, open, arr => reorderActive(a, arr));
+    }
     $('#addEx').onclick = () => pickExercise(a.type);
     return;
   }
@@ -993,18 +1169,21 @@ function renderWorkout() {
   $('#gear').onclick = openSettings;
   const type = curType(), T = shown();
   let html = '';
-  $('#sg').innerHTML = `<div class="seg${T.length > 2 ? ' many' : ''}">${T.map(t => `<button data-t="${t}" class="${t === type ? 'on' : ''}"><b>${T.length > 2 ? TYPE_SHORT[t] : TYPE_NAME[t]}</b></button>`).join('')}</div>`;
+  $('#sg').innerHTML = `<div class="seg${T.length > 2 ? ' many' : ''}">${T.map(t => `<button data-t="${t}" class="${t === type ? 'on' : ''}" aria-label="${TYPE_NAME[t]}">${typePic(t)}</button>`).join('')}</div>`;
   const order = orderOf(type);
-  html += `<div class="list" id="list">` + order.map((id, i) => {
+  const L = order.map(id => ({ id })), hall = db.view === 'hall' && order.length;
+  html += hall ? hallHtml(L) : db.view === 'route' ? routeHtml(L) : `<div class="list" id="list">` + order.map((id, i) => {
     const ex = EXM[id];
     return `<div class="row" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div></div><div class="grip">${ICON.grip}</div></div>`;
-  }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>${db.mix[type] ? MINE : ''}`;
+  }).join('') + `</div>` + ADD_ROW;
+  if (db.mix[type]) html += MINE;
   main.innerHTML = html;
   document.querySelectorAll('#sg button').forEach(b => b.onclick = () => { choose = b.dataset.t; render(); });
   // порядок перемешан — перетаскивание меняет только его, свой порядок остаётся
-  bindRows(order, i => openExerciseInfo(order[i], type), arr => { if (db.mix[type]) db.mix[type] = arr; else db.prog[type] = arr; save(); });
-  $('#mix').onclick = () => { db.mix[type] = mixOrder(order); save(); render(); dealt(); };
-  if ($('#mine')) $('#mine').onclick = () => { delete db.mix[type]; save(); render(); dealt(); };
+  if (hall) bindHall(L, i => openExerciseInfo(order[i], type));
+  else bindRows(order, i => openExerciseInfo(order[i], type), arr => { if (db.mix[type]) db.mix[type] = arr; else db.prog[type] = arr; save(); });
+  $('#mix').onclick = () => { db.mix[type] = mixOrder(order); hallKey = ''; save(); render(); dealt(); };
+  if ($('#mine')) $('#mine').onclick = () => { delete db.mix[type]; hallKey = ''; save(); render(); dealt(); };
   $('#addEx').onclick = () => pickExercise(type);
 }
 
@@ -1019,7 +1198,8 @@ function bindRows(arr, onTap, onReorder) {
       e.preventDefault();
       y0 = e.clientY; idx = +row.dataset.i; target = idx;
       rows = [...list.querySelectorAll('.row')];
-      h = row.offsetHeight + 10;
+      // шаг между строками одинаковый и в списке, и в маршруте
+      h = rows.length > 1 && $('#list').classList.contains('route') ? RT_H : row.offsetHeight + 10;
       row.classList.add('drag');
       grip.setPointerCapture(e.pointerId);
     });
@@ -1111,7 +1291,7 @@ function openExercise(i) {
   const a = db.active;
   const it = a.items[i];
   const ex = EXM[it.id];
-  const sh = openSheet((i + 1) + ' из ' + a.items.length, sh => {
+  const sh = openSheet((onScreen(a).indexOf(it) + 1) + ' из ' + onScreen(a).length, sh => {
     if (!sh.built) {
       sh.built = true;
       const l = lastFor(it.id);
@@ -1156,9 +1336,9 @@ function openExercise(i) {
     const allDone = it.sets.every(x => x.done);
     const nextI = a.items.findIndex((x, k) => k > i && !x.skip && !x.sets.every(z => z.done));
     act.innerHTML = (allDone && nextI >= 0 ? `<button class="pri" id="nx">Дальше: ${nm(EXM[a.items[nextI].id])}</button>` : '') +
-      `<button id="sk">${it.skip ? 'Вернуть упражнение' : 'Пропустить упражнение'}</button>`;
+      `<button id="sk">Пропустить упражнение</button>`;
     if (act.querySelector('#nx')) act.querySelector('#nx').onclick = () => { closeTop(); openExercise(nextI); };
-    act.querySelector('#sk').onclick = () => { it.skip = !it.skip; save(); if (it.skip) closeTop(); else sh.refresh(); };
+    act.querySelector('#sk').onclick = () => { closeTop(); skipItem(it); };
   });
 }
 
@@ -1198,7 +1378,7 @@ function chartSvg(pts) {
 }
 
 function pickExercise(type) {
-  const inProg = db.active ? db.active.items.map(x => x.id) : db.prog[type];
+  const inProg = db.active ? onScreen(db.active).map(x => x.id) : db.prog[type];
   const rest = FIG.EX.filter(e => !inProg.includes(e.id));
   const KIT_NAME = { gym: 'Зал', bar: 'Турник и брусья', kb: 'Гиря' }, first = { C: 'bar', D: 'kb' }[type] || 'gym';
   const order = [first, ...['gym', 'bar', 'kb'].filter(k => k !== first)];
@@ -1206,7 +1386,9 @@ function pickExercise(type) {
     sh.bd.innerHTML = rest.length ? order.map(k => [k, rest.filter(e => (e.kit || 'gym') === k)]).filter(g => g[1].length).map(([k, l]) => `<h3>${KIT_NAME[k]}</h3><div class="list">` + l.map(e => `<div class="row" data-id="${e.id}">${figPic(e, 'th')}<div class="tx"><div class="nm">${nm(e)}</div><div class="sb">${e.m}</div></div></div>`).join('') + `</div>`).join('') : `<div class="empty">Все упражнения уже в тренировке.</div>`;
     sh.bd.querySelectorAll('.row').forEach(r => r.onclick = () => {
       const id = r.dataset.id;
-      if (db.active) {
+      const was = db.active && db.active.items.find(x => x.id === id);
+      if (was) was.skip = false;
+      else if (db.active) {
         const ex = EXM[id], l = lastFor(id);
         db.active.items.push({ id, skip: false, sets: l ? doneSets(l.it).map(s => ({ w: s.w, r: s.r, done: false })) : Array.from({ length: ex.sets }, () => ({ w: null, r: null, done: false })) });
         if (!db.active.mixed) db.prog[db.active.type] = db.active.items.map(x => x.id);
@@ -1311,7 +1493,7 @@ function monthStep(d) { const t = new Date(calM.y, calM.m + d, 1); calM = { y: t
   document.addEventListener('touchstart', e => {
     off(); x0 = null;
     const t = e.target;
-    if (e.touches.length !== 1 || stack.length || !t.closest || t.closest('nav, .dlg, .grip, .restfix, #pdfview, .sheet, input')) return;
+    if (e.touches.length !== 1 || stack.length || !t.closest || t.closest('nav, .dlg, .grip, .track, .toast, .restfix, #pdfview, .sheet, input')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); horiz = null; cal = t.closest('.pcal') ? 'p' : !!t.closest('.cal');
     // Слушаем элемент под пальцем: если экран перерисуется посреди свайпа, событие не потеряется
     t.addEventListener('touchmove', onMove, { passive: false }); t.addEventListener('touchend', onEnd); t.addEventListener('touchcancel', onCancel);
@@ -1473,6 +1655,8 @@ function openSettings() {
       <div class="sg"><div class="sl rs">${ic(ICON.rest, '#c98a4b')}<span>Таймер</span><b>${fmtClock(db.rest)}</b></div>
         <div class="rseg">${[45, 60, 90, 120, 150, 180].map(s => `<button data-s="${s}" class="${db.rest === s ? 'on' : ''}">${fmtClock(s)}</button>`).join('')}</div>
         ${line('snd', ICON.bell, '#c2565b', 'Проверить сигнал', 'В беззвучном режиме его не слышно')}</div>
+      <h3>Вид</h3>
+      <div class="vw">${[['list', 'Список', '<rect x="5" y="6" width="38" height="8" rx="3"/><rect x="5" y="18" width="38" height="8" rx="3"/><rect x="5" y="30" width="38" height="8" rx="3"/>'], ['route', 'Маршрут', '<path d="M19 6c0 10 11 7 11 16s-11 7-11 16" fill="none" stroke="currentColor" stroke-width="2.500" stroke-dasharray="1 4.500" stroke-linecap="round"/><circle cx="19" cy="6" r="4"/><circle cx="30" cy="22" r="4"/><circle cx="19" cy="38" r="4"/>'], ['hall', 'Зал', '<path d="M20 3h8l11 35H9z" opacity=".35"/><rect x="3" y="38" width="42" height="3" rx="1.500"/><circle cx="24" cy="17" r="4"/><rect x="20" y="22" width="8" height="15" rx="4"/>']].map(([k, n, g]) => `<button data-v="${k}" class="${db.view === k ? 'on' : ''}" aria-pressed="${db.view === k}"><svg viewBox="0 0 48 44" fill="currentColor">${g}</svg><span>${n}</span></button>`).join('')}</div>
       <h3>Тренировки</h3>
       <div class="sg">${['C', 'D'].map(t => `<button class="sl sw ${db.extra[t] ? 'on' : ''}" data-x="${t}" role="switch" aria-checked="${!!db.extra[t]}">${ic(t === 'C' ? ICON.bars : KB_ICON.replace(/#e0bb8c/g, '#fff'), t === 'C' ? '#3b9a6d' : '#8a67ab')}<span>${TYPE_NAME[t]}</span><i></i></button>`).join('')}
         ${line('rp', ICON.back, '#5b6373', 'Вернуть упражнения', 'Список и порядок, как в начале')}</div>
@@ -1482,6 +1666,7 @@ function openSettings() {
       <div class="ver">Тренировки · версия ${VERSION}</div>`;
     sh.bd.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { db.rest = +b.dataset.s; save(); sh.refresh(); });
     sh.bd.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const t = b.dataset.x; db.extra[t] = !db.extra[t]; if (!db.extra[t] && choose === t) choose = null; save(); sh.refresh(); });
+    sh.bd.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { db.view = b.dataset.v; hallKey = ''; save(); sh.refresh(); });
     sh.bd.querySelector('#snd').onclick = () => { try { unlockAudio(); playNow(); } catch (e) { toast('Звук не включился'); } };
     sh.bd.querySelector('#bk').onclick = backup;
     sh.bd.querySelector('#rsb').onclick = () => sh.bd.querySelector('#rsf').click();
