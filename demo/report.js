@@ -186,6 +186,8 @@ async function periodShots(from, to) {
     const k = d.getFullYear() + '-' + pad(d.getMonth() + 1);
     const o = m[k];
     if (!o || (!o.before && !o.after)) continue;
+    // своего «До» нет — берём «После» прошлого месяца
+    if (!o.before) o.before = monthPhotos(k).before;
     out.push({ label: MONTHS[d.getMonth()] + ' ' + d.getFullYear(), before: o.before ? await fit(o.before) : null, after: o.after ? await fit(o.after) : null });
   }
   return out;

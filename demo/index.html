@@ -432,6 +432,37 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 .dlg .bt button{height:54px;border-radius:18px;font-weight:600}
 .toast{top:auto;bottom:calc(var(--isl) + 84px);border-radius:16px;background:#2b303d}
 .pvbar{top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--isl) + 70px);height:auto;line-height:1;padding:6px 12px;border-radius:12px;background:#ff9f0a;font-weight:600;white-space:nowrap;pointer-events:none;z-index:7}
+/* Часы тренировки — кнопка паузы */
+header #hr{display:flex;gap:8px;align-items:center;flex:none}
+.clockb{display:flex;align-items:center;gap:7px;height:46px;padding:0 15px 0 12px;border-radius:23px;background:rgba(32,35,46,.85);color:var(--gold);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.clockb svg{width:20px;height:20px}
+.clockb:active,.mine:active{transform:scale(.97)}
+.clockb.ps{color:#191309;background:linear-gradient(150deg,#f4d6ac,#cf9f69)}
+body[data-scr=work] h1{font-size:17px;line-height:1.2;letter-spacing:-.2px;white-space:normal}
+body.paused[data-scr=work] h1{font-size:22px;color:var(--gold)}
+body.paused[data-scr=work] #list{opacity:.5}
+body[data-scr=idle] .row{min-height:81px}
+/* Название сверху, под ним полоски подходов и «Пропуск» в одной строке */
+body[data-scr=work] .row .tx{position:relative;min-height:58px;padding-bottom:38px}
+body[data-scr=work] .row .pill{position:relative;z-index:1}
+body[data-scr=work] .row .segs{position:absolute;left:0;bottom:15px;margin:0}
+body[data-scr=work] .row .tx .sb{position:absolute;left:0;bottom:8px;margin:0}
+.mine{display:block;margin:6px auto 0;padding:12px 18px;color:var(--gold);font-size:15px;font-weight:600}
+/* Настройки: карточки со строками */
+.sg{border-radius:22px;background:rgba(24,27,36,.9);overflow:hidden}
+.sl{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;text-align:left;font-size:16.5px;font-weight:600;position:relative}
+.sl+.sl::before,.rseg+.sl::before{content:'';position:absolute;top:0;left:62px;right:0;height:1px;background:var(--line)}
+button.sl:active{background:rgba(255,255,255,.045)}
+.sl em{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.sl em svg{width:19px;height:19px;margin:0}
+.sl span{flex:1;min-width:0}
+.sl small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted)}
+.sl b{font-size:19px;color:var(--gold);font-variant-numeric:tabular-nums}
+.sl u{flex:none;width:8px;height:8px;margin-right:3px;border:solid #565c69;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.sl.sw+.sl.sw{border-top:0}
+.rseg{display:grid;grid-template-columns:repeat(6,1fr);margin:2px 14px 14px;padding:3px;border-radius:14px;background:rgba(0,0,0,.3)}
+.rseg button{height:38px;border-radius:11px;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.rseg button.on{background:linear-gradient(150deg,#f4d6ac,#cf9f69);color:#191309}
 </style>
 </head>
 <body>
@@ -454,7 +485,7 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 const PREVIEW = true;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 18;
+const VERSION = 19;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
@@ -533,6 +564,7 @@ function load() {
   db.rest = db.rest || 90;
   db.next = db.next || 'A';
   db.active = db.active || null;
+  db.mix = db.mix || {};
   db.restEnd = db.restEnd || null;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Не удалось сохранить'); } }
@@ -579,6 +611,15 @@ let toastT;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
 function figPic(ex, cls = '') { return `<img alt="" class="${cls}" src="${FIG.pic(ex.id)}">`; }
 const ICON = {
+  mix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.2c1.6 0 3 .8 3.9 2.1l3.8 5.8A4.7 4.7 0 0 0 17.800 17H21M3 17h3.200c1.600 0 3-.8 3.900-2.100M13.900 9.100A4.700 4.700 0 0 1 17.800 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.200" height="14" rx="1.500"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.500"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+  rest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.500" r="7"/><path d="M12 9.800v3.700l2.300 1.600M9.500 3h5"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.500h4"/></svg>',
+  bars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h14v17M5 8h14"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H8M8 5L4 9l4 4"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 14v4.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V14"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 14v4.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V14"/></svg>',
   grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
@@ -747,26 +788,126 @@ function beep() {
 // экран не гаснет во время тренировки (если телефон умеет)
 let wake = null;
 async function keepAwake() {
-  try { if (db.active && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {}
+  try { if (db.active && !db.active.pausedAt && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); if (actx && actx.state !== 'running') actx.resume().catch(() => {}); tick(); } });
 
+// ---------- перемешать упражнения ----------
+// Упражнение: [мышца, снаряд, базовое ли, какие мышцы помогают]
+const MIX = {
+  bench: ['chest', 'bb', 1, 'tri'], incline: ['chest', 'db', 1, 'tri'], pecdeck: ['chest', 'block', 0, ''], dbpress: ['delt', 'db', 1, 'tri'], lateral: ['delt', 'db', 0, ''],
+  pushdown: ['tri', 'block', 0, ''], ohext: ['tri', 'db', 0, ''], crunch: ['abs', 'floor', 0, ''], pulldown: ['back', 'block', 1, 'bi'], bbrow: ['back', 'bb', 1, 'bi'], dbrow: ['back', 'db', 1, 'bi'],
+  pullover: ['back', 'db', 0, ''], curl: ['bi', 'bb', 0, ''], hammer: ['bi', 'db', 0, ''], legraise: ['abs', 'bench', 0, ''], closegrip: ['tri', 'bb', 1, ''], skull: ['tri', 'bb', 0, ''],
+  ohp: ['delt', 'bb', 1, 'tri'], rgpulldown: ['back', 'block', 1, 'bi'], puwide: ['back', 'bar', 1, 'bi'], pumid: ['back', 'bar', 1, 'bi'], puclose: ['back', 'bar', 1, 'bi'], purev: ['back', 'bar', 1, 'bi'],
+  purevclose: ['bi', 'bar', 1, ''], dipchest: ['chest', 'dips', 1, 'tri'], diptri: ['tri', 'dips', 1, ''], hangraise: ['abs', 'bar', 0, ''], kbswing: ['legs', 'kb', 1, ''], kbsnatch: ['delt', 'kb', 1, ''],
+  kbpress: ['delt', 'kb', 1, 'tri'], kbrow: ['back', 'kb', 1, 'bi'], kbsquat: ['legs', 'kb', 1, ''], kbfloor: ['chest', 'kb', 1, 'tri'], kbcurl: ['bi', 'kb', 0, ''], kbohext: ['tri', 'kb', 0, ''],
+};
+const MINE = '<button class="mine" id="mine">Вернуть мой порядок</button>';
+// Штраф порядка: чем меньше, тем разумнее. prev — упражнение, которое уже сделано прямо перед этим списком
+function mixCost(o, prev) {
+  let c = 0;
+  const X = o.map(id => MIX[id]), all = prev ? [MIX[prev], ...X] : X;
+  for (let i = 1; i < all.length; i++) {
+    // пресс подряд в конце — нормально, остальные мышцы подряд не ставим
+    if (all[i][0] === all[i - 1][0] && all[i][0] !== 'abs') c += 10;
+    if (all[i][1] === all[i - 1][1]) c += 6;
+  }
+  for (let i = 0; i < X.length; i++) for (let j = i + 1; j < X.length; j++) {
+    // пресс — в конце
+    if (X[i][0] === 'abs' && X[j][0] !== 'abs') c += 20;
+    // не утомлять мышцу лёгким упражнением перед тяжёлым, где она нужна
+    if (!X[i][2] && X[j][2] && (X[i][0] === X[j][0] || X[i][0] === X[j][3])) c += 3;
+  }
+  // начинать с тяжёлого, если оно есть
+  if (!prev && X.length && !X[0][2] && X.some(x => x[2])) c += 8;
+  return c;
+}
+function mixOrder(cur, prev) {
+  if (cur.length < 2) return cur.slice();
+  const found = new Map();
+  for (let n = 0; n < 80; n++) {
+    const o = cur.slice();
+    for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    let c = mixCost(o, prev);
+    for (let better = true; better;) {
+      better = false;
+      for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) {
+        [o[i], o[j]] = [o[j], o[i]];
+        const d = mixCost(o, prev);
+        if (d < c) { c = d; better = true; } else [o[i], o[j]] = [o[j], o[i]];
+      }
+    }
+    found.set(o.join(), [c, o]);
+  }
+  // из лучших берём случайный, но не тот, что уже на экране
+  found.delete(cur.join());
+  const L = [...found.values()];
+  if (!L.length) return cur.slice();
+  const min = Math.min(...L.map(x => x[0])), good = L.filter(x => x[0] <= min + 3);
+  return good[Math.floor(Math.random() * good.length)][1];
+}
+// порядок на экране: перемешанный, если он есть, с учётом добавленных и убранных упражнений
+function orderOf(type) {
+  const p = db.prog[type], m = db.mix[type];
+  return m ? [...m.filter(id => p.includes(id)), ...p.filter(id => !m.includes(id))] : p;
+}
+// во время тренировки начатые упражнения остаются сверху, мешаются только оставшиеся, пропущенные — в конце
+function mixActive() {
+  const a = db.active, got = it => doneSets(it).length > 0, full = it => it.sets.every(s => s.done);
+  const begun = a.items.filter(got), on = [...begun.filter(full), ...begun.filter(it => !full(it))];
+  const left = a.items.filter(it => !got(it) && !it.skip), skip = a.items.filter(it => !got(it) && it.skip);
+  if (left.length < 2) { toast('Мешать уже нечего'); return; }
+  const o = mixOrder(left.map(it => it.id), on.length ? on[on.length - 1].id : null);
+  a.items = [...on, ...o.map(id => left.find(it => it.id === id)), ...skip];
+  a.mixed = true; save(); render(); dealt();
+}
+// короткое движение строк, чтобы было видно, что порядок сменился
+function dealt() {
+  document.querySelectorAll('#list .row').forEach((r, i) => { if (r.animate) r.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 35, easing: 'ease-out', fill: 'backwards' }); });
+}
+
 // ---------- тренировка ----------
+// сколько длится тренировка без пауз, мс
+const worked = a => (a.pausedAt || Date.now()) - a.start - (a.paused || 0);
+function pauseWorkout() {
+  const a = db.active;
+  a.pausedAt = Date.now();
+  // отдых замирает вместе с тренировкой
+  a.restLeft = db.restEnd && db.restEnd > Date.now() ? db.restEnd - Date.now() : 0;
+  db.restEnd = null; owed = 0;
+  save();
+  if (wake) { try { wake.release(); } catch (e) {} }
+  render();
+}
+function resumeWorkout() {
+  const a = db.active;
+  a.paused = (a.paused || 0) + Date.now() - a.pausedAt;
+  a.pausedAt = null;
+  if (a.restLeft) { db.restEnd = Date.now() + a.restLeft; db.restBeeped = false; }
+  a.restLeft = 0;
+  save();
+  keepAwake();
+  render();
+}
 function startWorkout(type) {
-  const items = db.prog[type].map(id => {
+  const items = orderOf(type).map(id => {
     const last = lastFor(id);
     const ex = EXM[id];
     const sets = last ? doneSets(last.it).map(s => ({ w: s.w, r: s.r, done: false }))
       : Array.from({ length: ex.sets }, () => ({ w: null, r: null, done: false }));
     return { id, skip: false, sets };
   });
-  db.active = { id: Date.now(), type, start: Date.now(), items };
+  db.active = { id: Date.now(), type, start: Date.now(), items, mixed: !!db.mix[type] };
+  // перемешанный порядок — на одну тренировку
+  delete db.mix[type];
   db.restEnd = null;
   save();
   keepAwake();
   render();
 }
 function startRest(sec) {
+  // отметил подход на паузе — значит, тренировка продолжилась
+  if (db.active && db.active.pausedAt) { db.active.restLeft = 0; resumeWorkout(); }
   db.restDur = sec || db.rest;
   db.restEnd = Date.now() + db.restDur * 1000;
   db.restBeeped = false;
@@ -784,14 +925,15 @@ async function finishWorkout() {
     if (v === 'del') { db.active = null; db.restEnd = null; save(); render(); }
     return;
   }
-  const v = await ask('Завершить тренировку?', `Время: ${fmtDur((Date.now() - a.start) / 1000)} · подходов: ${nDone}`, [{ t: 'Завершить и сохранить', v: 'ok', cls: 'pri' }, { t: 'Продолжить', v: null }, { t: 'Удалить без сохранения', v: 'del', cls: 'warn' }]);
+  const v = await ask('Завершить тренировку?', `Время: ${fmtDur(worked(a) / 1000)} · подходов: ${nDone}`, [{ t: 'Завершить и сохранить', v: 'ok', cls: 'pri' }, { t: 'Продолжить', v: null }, { t: 'Удалить без сохранения', v: 'del', cls: 'warn' }]);
   if (v === 'del') {
     const v2 = await ask('Удалить тренировку?', 'Все отметки этой тренировки пропадут.', [{ t: 'Удалить', v: 'y', cls: 'warn' }, { t: 'Отмена', v: null }]);
     if (v2) { db.active = null; db.restEnd = null; save(); render(); }
     return;
   }
   if (v !== 'ok') return;
-  const s = { id: a.id, type: a.type, start: a.start, end: Date.now(), items: a.items.map(it => ({ id: it.id, skip: it.skip || !doneSets(it).length, sets: doneSets(it).map(x => ({ w: x.w, r: x.r, done: true })) })) };
+  // паузы в длительность не входят
+  const s = { id: a.id, type: a.type, start: a.start, end: a.start + worked(a), items: a.items.map(it => ({ id: it.id, skip: it.skip || !doneSets(it).length, sets: doneSets(it).map(x => ({ w: x.w, r: x.r, done: true })) })) };
   db.sessions.push(s);
   // турник и гиря очередь основных двух не сбивают
   if (a.type < 'C') db.next = a.type === 'A' ? 'B' : 'A';
@@ -810,8 +952,8 @@ function render() {
   const y = window.scrollY;
   document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#sg').innerHTML = '';
-  $('#ttl').style.fontSize = tab === 'w' && db.active ? '21px' : '';
   document.body.dataset.scr = tab === 'h' ? 'hist' : db.active ? 'work' : 'idle';
+  document.body.classList.toggle('paused', !!(db.active && db.active.pausedAt));
   if (tab === 'w') renderWorkout();
   if (tab === 'h') renderHistory();
   renderDock();
@@ -822,50 +964,47 @@ document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => {
   tab = b.dataset.tab; render(); window.scrollTo(0, 0);
 });
 
-function itemSub(it) {
-  if (it.skip) return 'Пропущено';
-  return `Подходы ${doneSets(it).length} из ${it.sets.length}`;
-}
-
 function renderWorkout() {
   const a = db.active;
   const main = $('#main');
   if (a) {
-    $('#ttl').textContent = TYPE_NAME[a.type];
-    $('#hr').innerHTML = `<div class="clock" id="clock">${fmtClock((Date.now() - a.start) / 1000)}</div>`;
+    const ps = !!a.pausedAt;
+    $('#ttl').textContent = ps ? 'Пауза' : TYPE_NAME[a.type];
+    $('#hr').innerHTML = `<button class="iconbtn" id="mix" aria-label="Перемешать упражнения">${ICON.mix}</button><button class="clockb ${ps ? 'ps' : ''}" id="pause" aria-label="${ps ? 'Продолжить' : 'Пауза'}">${ps ? ICON.play : ICON.pause}<span id="clock">${fmtClock(worked(a) / 1000)}</span></button>`;
+    $('#mix').onclick = mixActive;
+    $('#pause').onclick = ps ? resumeWorkout : pauseWorkout;
     main.innerHTML = `<div class="list" id="list">` +
       a.items.map((it, i) => {
         const ex = EXM[it.id];
         const all = doneSets(it).length && doneSets(it).length === it.sets.length;
-        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div><div class="sb">${itemSub(it)}</div>${it.skip ? '' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
+        return `<div class="row ${it.skip ? 'skip' : ''} ${all ? 'done' : ''}" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div>${it.skip ? '<div class="sb">Пропущено</div>' : `<div class="segs">${it.sets.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</div>`}</div><button class="pill ${it.skip ? 'on' : ''}" data-skip="${i}">${it.skip ? 'Вернуть' : 'Пропуск'}</button><div class="grip">${ICON.grip}</div></div>`;
       }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
     main.querySelectorAll('[data-skip]').forEach(b => b.onclick = e => {
       e.stopPropagation();
       const it = a.items[+b.dataset.skip];
       it.skip = !it.skip; save(); render();
     });
-    bindRows(a.items, i => openExercise(i), arr => { a.items = arr; db.prog[a.type] = arr.map(x => x.id); save(); });
+    bindRows(a.items, i => openExercise(i), arr => { a.items = arr; if (!a.mixed) db.prog[a.type] = arr.map(x => x.id); save(); });
     $('#addEx').onclick = () => pickExercise(a.type);
     return;
   }
   $('#ttl').textContent = '';
-  $('#hr').innerHTML = `<button class="iconbtn" id="gear">${ICON.gear}</button>`;
+  $('#hr').innerHTML = `<button class="iconbtn" id="mix" aria-label="Перемешать упражнения">${ICON.mix}</button><button class="iconbtn" id="gear" aria-label="Настройки">${ICON.gear}</button>`;
   $('#gear').onclick = openSettings;
   const type = curType(), T = shown();
   let html = '';
   $('#sg').innerHTML = `<div class="seg${T.length > 2 ? ' many' : ''}">${T.map(t => `<button data-t="${t}" class="${t === type ? 'on' : ''}"><b>${T.length > 2 ? TYPE_SHORT[t] : TYPE_NAME[t]}</b></button>`).join('')}</div>`;
-  const cnt = db.prog[type].length;
-  html += `<p class="what">${T.length > 2 ? TYPE_NAME[type] + ' · ' : ''}${db.next === type ? '<b>Следующая</b> · ' : ''}${cnt} ${plural(cnt, 'упражнение', 'упражнения', 'упражнений')}</p>`;
-  html += `<div class="list" id="list">` + db.prog[type].map((id, i) => {
+  const order = orderOf(type);
+  html += `<div class="list" id="list">` + order.map((id, i) => {
     const ex = EXM[id];
-    const l = lastFor(id);
-    const n = l ? doneSets(l.it).length : ex.sets;
-    const sub = n + ' ' + plural(n, 'подход', 'подхода', 'подходов');
-    return `<div class="row" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div><div class="sb">${sub}</div></div><div class="grip">${ICON.grip}</div></div>`;
-  }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>`;
+    return `<div class="row" data-i="${i}">${figPic(ex, 'th')}<div class="tx"><div class="nm">${nm(ex)}</div></div><div class="grip">${ICON.grip}</div></div>`;
+  }).join('') + `</div><button class="add" id="addEx">＋ Добавить упражнение</button>${db.mix[type] ? MINE : ''}`;
   main.innerHTML = html;
   document.querySelectorAll('#sg button').forEach(b => b.onclick = () => { choose = b.dataset.t; render(); });
-  bindRows(db.prog[type], i => openExerciseInfo(db.prog[type][i], type), arr => { db.prog[type] = arr; save(); });
+  // порядок перемешан — перетаскивание меняет только его, свой порядок остаётся
+  bindRows(order, i => openExerciseInfo(order[i], type), arr => { if (db.mix[type]) db.mix[type] = arr; else db.prog[type] = arr; save(); });
+  $('#mix').onclick = () => { db.mix[type] = mixOrder(order); save(); render(); dealt(); };
+  if ($('#mine')) $('#mine').onclick = () => { delete db.mix[type]; save(); render(); dealt(); };
   $('#addEx').onclick = () => pickExercise(type);
 }
 
@@ -946,7 +1085,7 @@ function tick() {
   try { syncCue(); } catch (e) {}
   if (!a) return;
   const c = document.getElementById('clock');
-  if (c) c.textContent = fmtClock((Date.now() - a.start) / 1000);
+  if (c) c.textContent = fmtClock(worked(a) / 1000);
   const rtm = document.getElementById('rtm');
   if (db.restEnd && rtm) {
     const left = (db.restEnd - Date.now()) / 1000;
@@ -1070,7 +1209,8 @@ function pickExercise(type) {
       if (db.active) {
         const ex = EXM[id], l = lastFor(id);
         db.active.items.push({ id, skip: false, sets: l ? doneSets(l.it).map(s => ({ w: s.w, r: s.r, done: false })) : Array.from({ length: ex.sets }, () => ({ w: null, r: null, done: false })) });
-        db.prog[db.active.type] = db.active.items.map(x => x.id);
+        if (!db.active.mixed) db.prog[db.active.type] = db.active.items.map(x => x.id);
+        else if (!db.prog[db.active.type].includes(id)) db.prog[db.active.type].push(id);
       } else db.prog[type].push(id);
       save(); closeTop(); toast('Добавлено');
     });
@@ -1249,6 +1389,15 @@ function slotsByMonth() {
   }
   return m;
 }
+// «После» прошлого месяца само служит «До» этого, пока своего «До» нет. Снимок один и тот же, копия не создаётся
+function monthPhotos(month) {
+  const m = slotsByMonth(), o = { ...m[month] };
+  if (!o.before) {
+    const [y, mo] = month.split('-'), prev = m[dkey(new Date(+y, +mo - 2, 1, 12)).slice(0, 7)];
+    if (prev && prev.after) { o.before = prev.after; o.carried = true; }
+  }
+  return o;
+}
 async function putPhoto(file, month, slot) {
   try {
     const blob = await shrink(file);
@@ -1274,11 +1423,11 @@ const canPhoto = d => d < 0 || phM < curMonth();
 function photoStep(d) { if (!canPhoto(d)) return; const [y, m] = phM.split('-'); phM = dkey(new Date(+y, +m - 1 + d, 1, 12)).slice(0, 7); render(); }
 function photosHtml() {
   phM = phM || curMonth();
-  const [y, mo] = phM.split('-'), o = slotsByMonth()[phM] || {};
+  const [y, mo] = phM.split('-'), o = monthPhotos(phM);
   const cell = slot => {
     const p = o[slot];
     const lbl = slot === 'before' ? 'До' : 'После';
-    return p ? `<button class="pslot" data-id="${p.id}"><img src="${purl(p)}" alt=""><span>${lbl}</span></button>`
+    return p ? `<button class="pslot" data-id="${p.id}"${slot === 'before' && o.carried ? ` data-c="${phM}"` : ''}><img src="${purl(p)}" alt=""><span>${lbl}</span></button>`
       : `<button class="pslot empty" data-m="${phM}" data-s="${slot}"><b>＋</b><span>${lbl}</span></button>`;
   };
   return `<h3 id="photos">Фото прогресса</h3><div class="pcal"><div class="calh"><button id="phl" aria-label="Прошлый месяц">‹</button><b>${MONTHS[+mo - 1]} ${y}</b><button id="phr" aria-label="Следующий месяц" ${canPhoto(1) ? '' : 'disabled'}>›</button></div><div class="ppair">${cell('before')}${cell('after')}</div></div>`;
@@ -1287,23 +1436,25 @@ function bindPhotos() {
   $('#phl').onclick = () => photoStep(-1);
   $('#phr').onclick = () => photoStep(1);
   document.querySelectorAll('.pslot').forEach(b => b.onclick = () => {
-    if (b.dataset.id) viewPhoto(+b.dataset.id);
+    if (b.dataset.id) viewPhoto(+b.dataset.id, b.dataset.c);
     else pickPhoto(b.dataset.m, b.dataset.s);
   });
 }
-function viewPhoto(id) {
+// carried — месяц, где снимок стоит как «До», хотя снят как «После» месяцем раньше
+function viewPhoto(id, carried) {
   openSheet('', sh => {
     const p = photos.find(q => q.id === id);
     if (!p) { sh.bd.innerHTML = ''; return; }
-    const month = p.month || p.date.slice(0, 7);
+    const own = p.month || p.date.slice(0, 7), month = carried || own;
     const m = slotsByMonth()[month] || {};
-    const slot = m.before === p ? 'before' : 'after';
+    const slot = carried || m.before === p ? 'before' : 'after';
     const [y, mo] = month.split('-');
     sh.el.querySelector('h2').textContent = (slot === 'before' ? 'До · ' : 'После · ') + MONTHS[+mo - 1] + ' ' + y;
-    sh.bd.innerHTML = `<div class="viewer"><figure><img src="${purl(p)}"></figure></div>
-      <div class="act"><button id="rep">Заменить фото</button><button class="warn" id="del">Удалить фото</button></div>`;
+    sh.bd.innerHTML = `<div class="viewer"><figure><img src="${purl(p)}"></figure></div>` + (carried
+      ? `<p class="note" style="margin:14px 4px 0">Это «После» за ${MONTHS[+own.slice(5) - 1]}. Поставишь своё «До», прошлый месяц не изменится.</p><div class="act"><button id="rep">Поставить другое фото</button></div>`
+      : `<div class="act"><button id="rep">Заменить фото</button><button class="warn" id="del">Удалить фото</button></div>`);
     sh.bd.querySelector('#rep').onclick = () => { closeTop(); pickPhoto(month, slot); };
-    sh.bd.querySelector('#del').onclick = async () => {
+    if (!carried) sh.bd.querySelector('#del').onclick = async () => {
       const v = await ask('Удалить фото?', '', [{ t: 'Удалить', v: 1, cls: 'warn' }, { t: 'Отмена', v: null }]);
       if (!v) return;
       await reqP((await pStore('readwrite')).delete(p.id));
@@ -1316,15 +1467,19 @@ function viewPhoto(id) {
 // ---------- настройки и копия ----------
 function openSettings() {
   openSheet('Настройки', sh => {
-    sh.bd.innerHTML = `<h3>Отдых между подходами</h3><div class="chips">${[45, 60, 90, 120, 150, 180].map(s => `<button data-s="${s}" class="${db.rest === s ? 'on' : ''}">${fmtClock(s)}</button>`).join('')}</div>
-      <div class="act" style="margin-top:12px"><button id="snd">Проверить сигнал</button></div>
-      <p class="note" style="margin-top:10px">Сигнал звучит поверх музыки, пока приложение открыто на экране. В беззвучном режиме iPhone его не слышно.</p>
-      <h3>Ещё тренировки</h3><div class="sws">${['C', 'D'].map(t => `<button class="sw ${db.extra[t] ? 'on' : ''}" data-x="${t}" role="switch" aria-checked="${!!db.extra[t]}"><span>${TYPE_NAME[t]}${t === 'D' ? '&nbsp;' + KB_ICON : ''}</span><i></i></button>`).join('')}</div>
-      <p class="note">Включённая тренировка появится на главном экране. Сами упражнения можно добавить в любую тренировку и без этого.</p>
-      <h3>Копия данных</h3><p class="note">Всё хранится только в этой иконке на телефоне. Время от времени сохраняй копию в «Файлы».</p>
-      <div class="act" style="margin-top:0"><button id="bk">Сохранить копию</button><button id="rsb">Восстановить из копии</button><input type="file" id="rsf" accept=".json,application/json" hidden></div>
-      <h3>Программа</h3><div class="act" style="margin-top:0"><button id="rp">Вернуть упражнения по умолчанию</button></div>
-      <div class="ver">Версия ${VERSION}</div>`;
+    const ic = (i, c) => `<em style="background:${c}">${i}</em>`;
+    const line = (id, i, c, name, sub) => `<button class="sl" id="${id}">${ic(i, c)}<span>${name}${sub ? `<small>${sub}</small>` : ''}</span><u></u></button>`;
+    sh.bd.innerHTML = `<h3>Отдых между подходами</h3>
+      <div class="sg"><div class="sl rs">${ic(ICON.rest, '#c98a4b')}<span>Таймер</span><b>${fmtClock(db.rest)}</b></div>
+        <div class="rseg">${[45, 60, 90, 120, 150, 180].map(s => `<button data-s="${s}" class="${db.rest === s ? 'on' : ''}">${fmtClock(s)}</button>`).join('')}</div>
+        ${line('snd', ICON.bell, '#c2565b', 'Проверить сигнал', 'В беззвучном режиме его не слышно')}</div>
+      <h3>Тренировки</h3>
+      <div class="sg">${['C', 'D'].map(t => `<button class="sl sw ${db.extra[t] ? 'on' : ''}" data-x="${t}" role="switch" aria-checked="${!!db.extra[t]}">${ic(t === 'C' ? ICON.bars : KB_ICON.replace(/#e0bb8c/g, '#fff'), t === 'C' ? '#3b9a6d' : '#8a67ab')}<span>${TYPE_NAME[t]}</span><i></i></button>`).join('')}
+        ${line('rp', ICON.back, '#5b6373', 'Вернуть упражнения', 'Список и порядок, как в начале')}</div>
+      <h3>Копия данных</h3>
+      <div class="sg">${line('bk', ICON.up, '#4f7bd0', 'Сохранить копию', 'Данные хранятся только здесь')}${line('rsb', ICON.down, '#4f7bd0', 'Восстановить из копии', '')}</div>
+      <input type="file" id="rsf" accept=".json,application/json" hidden>
+      <div class="ver">Тренировки · версия ${VERSION}</div>`;
     sh.bd.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { db.rest = +b.dataset.s; save(); sh.refresh(); });
     sh.bd.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const t = b.dataset.x; db.extra[t] = !db.extra[t]; if (!db.extra[t] && choose === t) choose = null; save(); sh.refresh(); });
     sh.bd.querySelector('#snd').onclick = () => { try { unlockAudio(); playNow(); } catch (e) { toast('Звук не включился'); } };
@@ -1333,7 +1488,7 @@ function openSettings() {
     sh.bd.querySelector('#rsf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
     sh.bd.querySelector('#rp').onclick = async () => {
       const v = await ask('Вернуть программу?', 'Упражнения и порядок во всех тренировках станут как в начале. История не пропадёт.', [{ t: 'Вернуть', v: 1, cls: 'pri' }, { t: 'Отмена', v: null }]);
-      if (v) { db.prog = JSON.parse(JSON.stringify(DEFAULT_PROG)); save(); toast('Готово'); }
+      if (v) { db.prog = JSON.parse(JSON.stringify(DEFAULT_PROG)); db.mix = {}; save(); toast('Готово'); }
     };
   });
 }
