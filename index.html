@@ -304,20 +304,15 @@ body.resting main{padding-bottom:calc(env(safe-area-inset-bottom) + 186px)}
 .seg button.on b{color:var(--text);font-weight:600}
 .what{margin:0 4px 14px;font-size:15px;color:var(--muted)}
 .what b{color:var(--gold);font-weight:600}
-/* Нижний остров: две капсулы, между ними отдельно главная кнопка */
-nav{left:16px;right:16px;bottom:var(--isl);height:64px;padding:0;display:grid;grid-template-columns:1fr 128px 1fr;align-items:stretch;transform:none;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
-nav::before,nav::after{content:'';position:absolute;top:0;bottom:0;width:calc(50% - 64px);z-index:-1;border:1px solid rgba(255,255,255,.1);border-radius:32px;background:rgba(28,31,41,.76);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.5);pointer-events:auto}
-nav::before{left:0}nav::after{right:0}
-nav [data-tab]{justify-content:center;gap:3px;margin:5px;padding:0;border-radius:27px;font-size:11px;font-weight:500;pointer-events:auto}
-nav [data-tab]{position:relative;-webkit-tap-highlight-color:transparent}
-nav [data-tab].on{font-weight:600}
-/* Выбранный раздел, как в «Финансах»: полоска на краю панели и мягкий свет от неё */
-nav [data-tab].on::before{content:'';position:absolute;top:-6px;left:50%;width:22px;height:2.5px;margin-left:-11px;border-radius:0 0 3px 3px;background:var(--gold);box-shadow:0 0 10px 1px color-mix(in srgb,var(--gold) 85%,transparent)}
-nav [data-tab].on::after{content:'';position:absolute;top:-5px;left:0;right:0;height:54px;border-radius:27px 27px 0 0;background:radial-gradient(ellipse 42px 52px at 50% 0,color-mix(in srgb,var(--gold) 30%,transparent),transparent);pointer-events:none}
-.go{pointer-events:auto;align-self:center;justify-self:center;width:108px;height:64px;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:#191309;background:linear-gradient(150deg,#f4d6ac,#cf9f69);box-shadow:0 8px 24px rgba(214,167,112,.35),inset 0 1px 0 rgba(255,255,255,.45)}
-.go svg{width:23px;height:23px}
-.go.fin{color:var(--text);background:#2b303d;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1)}
-.go.fin svg{color:var(--green)}
+/* Нижний остров: одна капсула со значками, в середине круглая кнопка чуть выше краёв */
+nav{left:50%;right:auto;width:min(305px,calc(100vw - 32px));margin-left:calc(min(305px,100vw - 32px)/-2);bottom:var(--isl);height:66px;padding:0;display:grid;grid-template-columns:1fr 78px 1fr;align-items:stretch;transform:none;border:0;border-radius:33px;background:linear-gradient(#262b38,#171a23);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+nav [data-tab]{justify-content:center;padding:0;border-radius:33px;color:#697081;-webkit-tap-highlight-color:transparent}
+nav [data-tab] svg{width:32px;height:32px;transition:transform .15s}
+nav [data-tab].on{color:#f0cfa0}
+nav [data-tab]:active svg{transform:scale(.9)}
+.go{align-self:center;width:78px;height:78px;margin:-6px 0;border-radius:50%;border:5px solid #0a0b10;display:grid;place-items:center;color:#191309;background:linear-gradient(160deg,#f7dcb4,#cf9f69) padding-box;box-shadow:0 8px 26px rgba(214,167,112,.35);-webkit-tap-highlight-color:transparent}
+.go svg{width:34px;height:34px}
+.go.fin{color:#06150d;background:linear-gradient(160deg,#6fdba6,#35a871) padding-box;box-shadow:0 8px 26px rgba(76,195,138,.3)}
 .under{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 96px);z-index:4;pointer-events:none;background:linear-gradient(transparent,rgba(8,9,13,.88))}
 /* Упражнения */
 .list{gap:10px}
@@ -431,7 +426,7 @@ h3{font-size:20px;font-weight:700;color:var(--text);text-transform:none;letter-s
 .dlg h4{font-size:20px;letter-spacing:-.3px;text-align:center}.dlg p{text-align:center}
 .dlg .bt button{height:54px;border-radius:18px;font-weight:600}
 .toast{top:auto;bottom:calc(var(--isl) + 84px);border-radius:16px;background:#2b303d}
-.pvbar{top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--isl) + 70px);height:auto;line-height:1;padding:6px 12px;border-radius:12px;background:#ff9f0a;font-weight:600;white-space:nowrap;pointer-events:none;z-index:7}
+.pvbar{top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--isl) + 80px);height:auto;line-height:1;padding:6px 12px;border-radius:12px;background:#ff9f0a;font-weight:600;white-space:nowrap;pointer-events:none;z-index:7}
 /* Часы тренировки — кнопка паузы */
 header #hr{display:flex;gap:8px;align-items:center;flex:none}
 .clockb{display:flex;align-items:center;gap:7px;height:46px;padding:0 15px 0 12px;border-radius:23px;background:rgba(32,35,46,.85);color:var(--gold);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -544,9 +539,9 @@ body.paused[data-scr=work] .hall{opacity:.5}
 <main id="main"></main>
 <div class="under"></div>
 <nav id="nav">
-  <button data-tab="w" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Тренировка</button>
+  <button data-tab="w" class="on" aria-label="Тренировка"><svg viewBox="0 0 32 32" fill="currentColor"><g transform="rotate(-38 16 16)"><rect x="10" y="14" width="12" height="4" rx="1"/><rect x="6.5" y="7.5" width="5" height="17" rx="2.2"/><rect x="20.5" y="7.5" width="5" height="17" rx="2.2"/><rect x="2.5" y="11" width="3" height="10" rx="1.5"/><rect x="26.5" y="11" width="3" height="10" rx="1.5"/></g></svg></button>
   <button class="go" id="go"></button>
-  <button data-tab="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>История</button>
+  <button data-tab="h" aria-label="История"><svg viewBox="0 0 32 32" fill="currentColor"><rect x="4" y="18" width="6" height="10" rx="2.5"/><rect x="13" y="11" width="6" height="17" rx="2.5"/><rect x="22" y="4" width="6" height="24" rx="2.5"/></svg></button>
 </nav>
 <div class="restfix" id="restfix"></div>
 <div class="toast" id="toast"></div>
@@ -560,7 +555,7 @@ body.paused[data-scr=work] .hall{opacity:.5}
 const PREVIEW = false;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 22;
+const VERSION = 23;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
@@ -1249,7 +1244,7 @@ function renderDock() {
   const go = $('#go');
   go.classList.toggle('fin', !!a);
   go.setAttribute('aria-label', a ? 'Завершить тренировку' : 'Начать тренировку');
-  go.innerHTML = a ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Завершить' : '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>Начать';
+  go.innerHTML = a ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
   go.onclick = a ? finishWorkout : () => { const t = curType(); tab = 'w'; startWorkout(t); window.scrollTo(0, 0); };
   tick();
 }
