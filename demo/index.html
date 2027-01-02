@@ -514,8 +514,11 @@ body.resting .toast{bottom:calc(var(--isl) + 148px)}
 .vw button.on{color:var(--gold);background:rgba(224,187,140,.1);box-shadow:inset 0 0 0 1.5px var(--gold)}
 /* Зал */
 .hall{margin:-12px -16px 0}
-.scene{position:relative;height:clamp(230px,calc(100lvh - 470px),390px);overflow:hidden;background:radial-gradient(ellipse 60% 80% at 50% 62%,#363d4c,#12151c 62%,var(--bg))}
-.beam{position:absolute;left:50%;top:0;width:340px;height:calc(100% - 12px);transform:translateX(-50%);background:linear-gradient(rgba(244,214,172,.24),rgba(244,214,172,.03));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);pointer-events:none}
+.scene{position:relative;height:clamp(230px,calc(100lvh - 470px),390px);}
+.beam{position:absolute;left:0;top:-10px;width:100%;height:calc(100% + 10px);overflow:visible;pointer-events:none;filter:blur(5px)}
+/* Неоновая NEXT: в луче, под тренировкой, которая сейчас на очереди */
+.neon{position:absolute;top:1px;width:36px;height:12.6px;margin-left:-18px;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #ff8a1f) drop-shadow(0 0 5px rgba(255,125,20,.6))}
+.seg.lit button.on{box-shadow:0 5px 22px rgba(244,200,140,.28)}
 .floor{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#232834,#0b0d12)}
 .track{position:absolute;inset:0;display:flex;align-items:flex-end;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;padding:0 19vw}
 .track::-webkit-scrollbar{display:none}
@@ -555,7 +558,7 @@ body.paused[data-scr=work] .hall{opacity:.5}
 const PREVIEW = true;
 const KEY = PREVIEW ? 'trenirovki-preview-data' : 'trenirovki-data';
 const PHOTO_DB = PREVIEW ? 'trenirovki-preview-photos' : 'trenirovki-photos';
-const VERSION = 23;
+const VERSION = 25;
 const EXM = Object.fromEntries(FIG.EX.map(e => [e.id, e]));
 const DEFAULT_PROG = {
   A: ['bench', 'incline', 'pecdeck', 'dbpress', 'lateral', 'pushdown', 'ohext', 'crunch'],
@@ -609,7 +612,11 @@ const TYPE_COLOR = { A: '#d6b48a', B: '#7aa2f7', C: '#4cc38a', D: '#b48ad6' };
 const TYPES = ['A', 'B', 'C', 'D'];
 // Какие тренировки показывать: две основные всегда, турник и гиря включаются в настройках
 const shown = () => TYPES.filter(t => t < 'C' || (db.extra && db.extra[t]));
-const curType = () => shown().includes(choose) ? choose : db.next;
+// Очередь «грудь — спина» и надпись NEXT — только тем, кто ходит в зал: в последних шести тренировках есть хоть одна из основных.
+// Кто занимается лишь с гирей или на турнике, очереди не видит, у него открывается его последняя тренировка
+const inGym = () => { const L = db.sessions.slice(-6); return L.length ? L.some(s => s.type < 'C') : !shown().some(t => t > 'B'); };
+const dueType = () => { const l = db.sessions[db.sessions.length - 1]; return !inGym() && l && shown().includes(l.type) ? l.type : db.next; };
+const curType = () => shown().includes(choose) ? choose : dueType();
 // Что показать в подписях календаря: включённые и те, что уже есть в истории
 const usedTypes = L => TYPES.filter(t => shown().includes(t) || L.some(s => s.type === t));
 // Значок гири; цвета и размер прописаны явно, чтобы он попадал и в отчёт
@@ -1081,10 +1088,28 @@ function hallHtml(L) {
   // упражнение под прожектором закончено — выходит следующее
   if (act && fullItem(L[hallI].item)) { const c = curIndex(L.map(x => x.item)); if (c >= 0) hallI = c; }
   const ok = x => act && fullItem(x.item);
-  return `<div class="hall" id="list"><div class="scene"><div class="floor"></div><div class="beam"></div><div class="track">${L.map((x, i) => `<div class="slot" data-i="${i}">${figPic(EXM[x.id])}</div>`).join('')}</div></div>
+  return `<div class="hall" id="list"><div class="scene"><div class="floor"></div><svg class="beam" aria-hidden="true"></svg><div class="track">${L.map((x, i) => `<div class="slot" data-i="${i}">${figPic(EXM[x.id])}</div>`).join('')}</div></div>
     <div class="hn"></div><div class="mini">${L.map((x, i) => `<button class="${ok(x) ? 'ok' : ''}" data-i="${i}" aria-label="${EXM[x.id].n}">${figPic(EXM[x.id])}</button>`).join('')}<button class="plus" id="addEx" aria-label="Добавить упражнение">${ICON.plus}</button></div></div>`;
 }
+// луч идёт от выбранной тренировки наверху (во время тренировки — от её картинки) к упражнению на полу
+const NEXT_D = 'M6 23V5l11 18V5M37 5H26v18h11M26 14h9M44 5l12 18M56 5L44 23M61 5h13M67.5 5v18';
+function aimBeam() {
+  const sc = document.querySelector('.scene'); if (!sc) return;
+  const seg = document.querySelector('#sg .seg'), src = seg ? seg.querySelector('.on') : $('#ttl');
+  const r = sc.getBoundingClientRect(), b = src.getBoundingClientRect(), W = r.width, H = r.height + 10, f = H - 14, c = W / 2;
+  const a = b.left - r.left + b.width / 2, w = Math.max(22, Math.min(42, b.width * .34)), R = Math.min(170, W * .43);
+  const cone = k => `M${a - w * k} 0H${a + w * k}L${c + R * k} ${f}A${R * k} 13 0 0 1 ${c - R * k} ${f}Z`;
+  const bm = sc.querySelector('.beam');
+  bm.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  bm.innerHTML = `<defs><linearGradient id="bmL" gradientUnits="userSpaceOnUse" x1="${a}" y1="0" x2="${c}" y2="${f}"><stop offset="0" stop-color="#ffe0b0" stop-opacity=".42"/><stop offset=".45" stop-color="#f4d6ac" stop-opacity=".17"/><stop offset="1" stop-color="#f4d6ac" stop-opacity=".07"/></linearGradient><radialGradient id="bmF"><stop offset="0" stop-color="#ffe0b0" stop-opacity=".34"/><stop offset="1" stop-color="#ffe0b0" stop-opacity="0"/></radialGradient></defs><path d="${cone(1)}" fill="url(#bmL)"/><path d="${cone(.6)}" fill="url(#bmL)" opacity=".6"/><ellipse cx="${c}" cy="${f}" rx="${R}" ry="20" fill="url(#bmF)"/>`;
+  const old = sc.querySelector('.neon'); if (old) old.remove();
+  if (!seg) return;
+  seg.classList.add('lit');
+  if (inGym() && src.dataset.t === db.next) sc.insertAdjacentHTML('beforeend', `<svg class="neon" style="left:${a}px" viewBox="0 0 80 28" role="img" aria-label="Сейчас на очереди"><path d="${NEXT_D}" stroke="#ff8a1f" stroke-width="5"/><path d="${NEXT_D}" stroke="#ffe9cc" stroke-width="2"/></svg>`);
+}
+window.addEventListener('resize', aimBeam);
 function bindHall(L, onTap) {
+  aimBeam();
   const el = $('#list'), tr = el.querySelector('.track'), slots = [...tr.children], mini = [...el.querySelectorAll('.mini [data-i]')];
   const at = i => slots[i].offsetLeft - (tr.clientWidth - slots[i].offsetWidth) / 2;
   const label = () => {
